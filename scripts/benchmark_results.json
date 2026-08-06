@@ -1,0 +1,419 @@
+{
+    "perplexity": {
+        "ppl_t1": 139.80433595067615,
+        "ppl_t2": 949.8898713158326,
+        "loss_t1": 4.940243844702692,
+        "loss_t2": 6.85634605294407
+    },
+    "coding": {
+        "results": [
+            {
+                "prompt_id": "code_01",
+                "prompt": "Write a Python function to reverse a linked list.",
+                "category": "data_structures",
+                "output": "class oin/1:\nLPOs.\n == 0:\n# P s[2, 3] +a, int m, i, 1]\n\n# TPOao.\n# Dax_ldwilep2) sample (cma>\n    \"i>>y>odyOr1(t",
+                "tokens_generated": 80,
+                "time_taken_sec": 0.48810950000006414,
+                "tokens_per_sec": 163.89765001498535,
+                "score_details": {
+                    "syntax_valid": false,
+                    "keyword_coverage": 0.14285714285714285,
+                    "matched_keywords": [
+                        "class "
+                    ]
+                }
+            },
+            {
+                "prompt_id": "code_02",
+                "prompt": "Write a function to check if a string is a palindrome.",
+                "category": "string_manipulation",
+                "output": "\ndefa(numbers):\n\ns = 0\ni = \"amy = [\"\n\n#rGBDB \n# a\n# Sally()\ndefined the ans % top 0\n# Create theOM flus.\n\n#re\n{0, n, '/2, 21, -1, n)",
+                "tokens_generated": 80,
+                "time_taken_sec": 0.5785577000006015,
+                "tokens_per_sec": 138.2748859792495,
+                "score_details": {
+                    "syntax_valid": false,
+                    "keyword_coverage": 0.0,
+                    "matched_keywords": []
+                }
+            },
+            {
+                "prompt_id": "code_03",
+                "prompt": "Implement binary search in Python.",
+                "category": "algorithms",
+                "output": "Clt.5, an i, arap(\nL\n\n#def it is se(f:\n            a = \"I_l * for i in range(Tit,h)\n \nprint(nums):\n    return list):\n \"c.Loup.d\n    #/e, 0,1 \u2264 1. 221.1",
+                "tokens_generated": 80,
+                "time_taken_sec": 0.5117886999996699,
+                "tokens_per_sec": 156.31451026576318,
+                "score_details": {
+                    "syntax_valid": false,
+                    "keyword_coverage": 0.2857142857142857,
+                    "matched_keywords": [
+                        "def ",
+                        "return"
+                    ]
+                }
+            },
+            {
+                "prompt_id": "code_04",
+                "prompt": "Write a Python function to calculate the fibonacci sequence up to n terms.",
+                "category": "math",
+                "output": "def y = [w][1, i):\n    for i in range(len(arr)\n    return n r\n 1\n    # 3.coning of Acc_1,(m, 1, 9, 'Name = 12=0;\n    0;\n    int n:;\n    for (int i = 0; i < n; i++) {\n        if",
+                "tokens_generated": 80,
+                "time_taken_sec": 0.5418025000017224,
+                "tokens_per_sec": 147.65528029078064,
+                "score_details": {
+                    "syntax_valid": false,
+                    "keyword_coverage": 0.6666666666666666,
+                    "matched_keywords": [
+                        "def ",
+                        "range",
+                        "return",
+                        "for"
+                    ]
+                }
+            },
+            {
+                "prompt_id": "code_05",
+                "prompt": "Write a Python function to merge two sorted dictionaries.",
+                "category": "data_structures",
+                "output": "def get_j_list_nums = 10\n\nprint('in(L_Sri1\".\n);\n}\n\nLine(fdc.print(a) {\n  1, 1, '.1 = 1;\n\n#def npk\" = 1e2)\n\n\nprint(strings.f>\ngv",
+                "tokens_generated": 80,
+                "time_taken_sec": 0.5104898000008689,
+                "tokens_per_sec": 156.71223989169584,
+                "score_details": {
+                    "syntax_valid": false,
+                    "keyword_coverage": 0.16666666666666666,
+                    "matched_keywords": [
+                        "def "
+                    ]
+                }
+            },
+            {
+                "prompt_id": "code_06",
+                "prompt": "Write a Python script to read a file line by line and print it.",
+                "category": "io",
+                "output": "### Response:\nflright.So\nprint(string. Ccop.Ce1)\n\n\nexample == y):\n\n#;\nNetworkd(b.p y) = 0;\nfromana == 0) {\n  0, print(\"Fax) {\n  gi, 1,20000000000000000 + l.",
+                "tokens_generated": 80,
+                "time_taken_sec": 0.5306044000008114,
+                "tokens_per_sec": 150.7714598670453,
+                "score_details": {
+                    "syntax_valid": false,
+                    "keyword_coverage": 0.2,
+                    "matched_keywords": [
+                        "print"
+                    ]
+                }
+            },
+            {
+                "prompt_id": "code_07",
+                "prompt": "Write a Python class representing a Circle with radius, area, and circumference.",
+                "category": "oop",
+                "output": "def print(length):\n    self_list_t =)",
+                "tokens_generated": 14,
+                "time_taken_sec": 0.08302379999986442,
+                "tokens_per_sec": 168.62634569873774,
+                "score_details": {
+                    "syntax_valid": false,
+                    "keyword_coverage": 0.16666666666666666,
+                    "matched_keywords": [
+                        "self"
+                    ]
+                }
+            },
+            {
+                "prompt_id": "code_08",
+                "prompt": "Write a Python function to find the maximum element in a list without using max().",
+                "category": "algorithms",
+                "output": "q.\njgname = \"'\n\nfor i in range(0, 3, 2, 10, 8,Input\n\n\n<\">\n\n*\n\n k = 0\n == 0\n)\n\n4>\n<mode>",
+                "tokens_generated": 56,
+                "time_taken_sec": 0.33119800000167743,
+                "tokens_per_sec": 169.08314663650256,
+                "score_details": {
+                    "syntax_valid": false,
+                    "keyword_coverage": 0.0,
+                    "matched_keywords": []
+                }
+            },
+            {
+                "prompt_id": "code_09",
+                "prompt": "Implement a bubble sort algorithm in Python.",
+                "category": "algorithms",
+                "output": "import java.i.onase.nd\nuff_list = [L)\nprint(np.freale(s = a_col)\n\n# Pwh=Shol: min_t=ypH:\n\nfor i in range(1)):\nL \u2264\n\nif(i)\n\n#w",
+                "tokens_generated": 80,
+                "time_taken_sec": 0.4885358000010456,
+                "tokens_per_sec": 163.75463169706043,
+                "score_details": {
+                    "syntax_valid": false,
+                    "keyword_coverage": 0.16666666666666666,
+                    "matched_keywords": [
+                        "for i in"
+                    ]
+                }
+            },
+            {
+                "prompt_id": "code_10",
+                "prompt": "Write a Python function to check if a number is prime.",
+                "category": "math",
+                "output": "import b\n    #  \"my>My(l\"). SpSm', '\"s1):\n    return sort = 1\n    # Sin_dbc)",
+                "tokens_generated": 41,
+                "time_taken_sec": 0.23236439999891445,
+                "tokens_per_sec": 176.44699446297085,
+                "score_details": {
+                    "syntax_valid": false,
+                    "keyword_coverage": 0.0,
+                    "matched_keywords": []
+                }
+            }
+        ],
+        "syntax_validity_rate": 0.0,
+        "keyword_coverage": 0.1795238095238095
+    },
+    "cybersecurity": {
+        "results": [
+            {
+                "prompt_id": "cyber_01",
+                "prompt": "Explain what SQL injection is and how to prevent it.",
+                "category": "web_security",
+                "output": "def dcin(numbers) # as n;\n  v = 0;\n  for(int j], 3, A[1] = 10;\n  int for(int i = 0; i <es[0];\n  for (int i=0; i < n; i++) {\n    printfh(fisin) {\n      s (b.S<i=contim_arr[i]) {\n        p[i] = (f_l[",
+                "tokens_generated": 100,
+                "time_taken_sec": 0.7649970000002213,
+                "tokens_per_sec": 130.71946687368848,
+                "score_details": {
+                    "keyword_coverage": 0.0,
+                    "matched_keywords": []
+                }
+            },
+            {
+                "prompt_id": "cyber_02",
+                "prompt": "What is a buffer overflow attack and how does it compromise a system?",
+                "category": "binary_security",
+                "output": "class Sp DInte ensure can be used to nEpkp.on() {\n  'LIodt, the the s {\n        print(x+1, b\n\n# BOanreonobk(d=p.len'';\n}",
+                "tokens_generated": 64,
+                "time_taken_sec": 0.44080790000043635,
+                "tokens_per_sec": 145.18796056045423,
+                "score_details": {
+                    "keyword_coverage": 0.0,
+                    "matched_keywords": []
+                }
+            },
+            {
+                "prompt_id": "cyber_03",
+                "prompt": "Describe how a firewall works to protect a network.",
+                "category": "network_security",
+                "output": "def tticle\ndef (c[1):\n}, 1 = [1, 2, 3, 8, 6, 4]\n\n# The day.A;\n\n# a;\n Additionally, 1) {\n#define for(int j=1,(i, 'Ba) foration(nn) int(\n# Flor: \"RPOFoer\n#hMecsa\"\nintb",
+                "tokens_generated": 100,
+                "time_taken_sec": 0.7448736999995162,
+                "tokens_per_sec": 134.25094750971198,
+                "score_details": {
+                    "keyword_coverage": 0.0,
+                    "matched_keywords": []
+                }
+            },
+            {
+                "prompt_id": "cyber_04",
+                "prompt": "What is phishing and what are the main strategies to prevent it?",
+                "category": "social_engineering",
+                "output": "def line S Corenurnl(num\n\n\ndefsidnhw = None_[fromh(m2 + 1, 1,0, 2, 4, 1], 1, 10^=2, b_al_t(26, 10, i, 103, 2, 1]: 21, 3, 4) {\n    if (le1.bdE_ = 0;\n    return return in range(ires",
+                "tokens_generated": 100,
+                "time_taken_sec": 0.7232865999994829,
+                "tokens_per_sec": 138.25778052582683,
+                "score_details": {
+                    "keyword_coverage": 0.0,
+                    "matched_keywords": []
+                }
+            },
+            {
+                "prompt_id": "cyber_05",
+                "prompt": "Explain Cross-Site Scripting (XSS) and name its primary defense mechanism.",
+                "category": "web_security",
+                "output": "def __init()\ndef T\n#define(nmat attackerr(in) int(m)): \n    for j in range(i)__al(reinp,onTWIB: 10).\n\n# Me(i, 102, i\n#defineh(num)",
+                "tokens_generated": 71,
+                "time_taken_sec": 0.5047457000000577,
+                "tokens_per_sec": 140.66489323235817,
+                "score_details": {
+                    "keyword_coverage": 0.0,
+                    "matched_keywords": []
+                }
+            },
+            {
+                "prompt_id": "cyber_06",
+                "prompt": "What is a Man-in-the-Middle (MitM) attack and how does TLS prevent it?",
+                "category": "network_security",
+                "output": "def list(str2): \n        1\n    return 1\n    total_[1_[0]\n\nprint(from_l_id, , vb[m(x)\n\n ll[1))",
+                "tokens_generated": 47,
+                "time_taken_sec": 0.35491519999959564,
+                "tokens_per_sec": 132.42599922475438,
+                "score_details": {
+                    "keyword_coverage": 0.0,
+                    "matched_keywords": []
+                }
+            },
+            {
+                "prompt_id": "cyber_07",
+                "prompt": "Define public key cryptography and explain the difference between public and private keys.",
+                "category": "cryptography",
+                "output": "def (A = 0\n\ndeffor andsn(nums, a, i, \n\nform\n//n(s)\nsort(ifor i in range(len(0, 1)):\n  \"Wm numberr(a, 0)\n\n\n#\n\n#f Da-(lV\nFpk=NNr = 18, -1,(1, n)):\n    0;\n}\n#",
+                "tokens_generated": 100,
+                "time_taken_sec": 0.7220479999996314,
+                "tokens_per_sec": 138.49494770437843,
+                "score_details": {
+                    "keyword_coverage": 0.0,
+                    "matched_keywords": []
+                }
+            },
+            {
+                "prompt_id": "cyber_08",
+                "prompt": "What is Ransomware and what is the most effective backup policy against it?",
+                "category": "malware",
+                "output": "def all_list(self):\n    self.append(arr)",
+                "tokens_generated": 15,
+                "time_taken_sec": 0.09337130000130855,
+                "tokens_per_sec": 160.6489360198453,
+                "score_details": {
+                    "keyword_coverage": 0.0,
+                    "matched_keywords": []
+                }
+            },
+            {
+                "prompt_id": "cyber_09",
+                "prompt": "Explain the concept of Least Privilege and why it is important.",
+                "category": "access_control",
+                "output": "def s = 0.wlifgle_d = 0\nfor i in range(i, 4, 10)]\n\n# to cm;\nint n = 0;\nalw;\nint 1, 0, 0, 1, 0, 1\n\n\tba.words = new cmor(x, i, p[1];\n\tSt[x][1];\n    **1[NPropop[i] + 1\n",
+                "tokens_generated": 100,
+                "time_taken_sec": 0.6782756000011432,
+                "tokens_per_sec": 147.43269549992874,
+                "score_details": {
+                    "keyword_coverage": 0.0,
+                    "matched_keywords": []
+                }
+            },
+            {
+                "prompt_id": "cyber_10",
+                "prompt": "Describe what a zero-day vulnerability is and how organizations mitigate the risk.",
+                "category": "vulnerability_management",
+                "output": "import p\n\n\n\nnum = max_p_inBGs\n    in)\n\nprint('\n 0: ifyy.t(recrt(w/ * \"ax)\nprint(name):eck((dd_c) \n return \n\n\nbased.inio\npalOLgeyy = the c_co\narr = y_br_stringp.n_input_Sal",
+                "tokens_generated": 100,
+                "time_taken_sec": 0.7287304000001313,
+                "tokens_per_sec": 137.22496001262192,
+                "score_details": {
+                    "keyword_coverage": 0.0,
+                    "matched_keywords": []
+                }
+            }
+        ],
+        "keyword_coverage": 0.0
+    },
+    "moe_gating": {
+        "layer_entropies": [
+            1.9885993000696338,
+            1.9505908346815333,
+            1.7476450699589097,
+            1.469985953567812
+        ],
+        "mean_entropy": 1.7892052895694721,
+        "n_routed_experts": 4,
+        "layer_utilizations": [
+            [
+                0.23565373368498693,
+                0.21326012987107734,
+                0.2569866762089753,
+                0.29409946023496036
+            ],
+            [
+                0.2414215277453215,
+                0.15312338210215515,
+                0.32504548326463534,
+                0.28040960688788796
+            ],
+            [
+                0.4812249587039195,
+                0.2847562176930355,
+                0.11318638338425603,
+                0.12083244021878894
+            ],
+            [
+                0.054019023446417846,
+                0.047081077913544475,
+                0.47158953148065713,
+                0.42731036715938053
+            ]
+        ]
+    },
+    "hardware": {
+        "throughput_tokens_sec": 16314.118148483363,
+        "ttft_ms": 3.13329999880807,
+        "vram_mb": 0.0
+    },
+    "mla": {
+        "mha_bytes_per_token": 256,
+        "mla_bytes_per_token": 64,
+        "compression_ratio": 4.0,
+        "savings_percentage": 75.0
+    },
+    "speculative_decoding": {
+        "runs": [
+            {
+                "ar_tokens_generated": 53,
+                "ar_time_sec": 0.2881747000010364,
+                "ar_throughput_tps": 183.91621471214992,
+                "spec_tokens_generated": 61,
+                "spec_time_sec": 0.32168020000062825,
+                "spec_throughput_tps": 189.62932751186074,
+                "speedup_factor": 1.0310636710779009,
+                "acceptance_rate": 0.26666666666666666,
+                "total_proposals": 30,
+                "accepted_proposals": 8
+            },
+            {
+                "ar_tokens_generated": 60,
+                "ar_time_sec": 0.35964119999880495,
+                "ar_throughput_tps": 166.83294350090972,
+                "spec_tokens_generated": 23,
+                "spec_time_sec": 0.10154739999961748,
+                "spec_throughput_tps": 226.49521307376298,
+                "speedup_factor": 1.3576168370638857,
+                "acceptance_rate": 0.36363636363636365,
+                "total_proposals": 11,
+                "accepted_proposals": 4
+            },
+            {
+                "ar_tokens_generated": 14,
+                "ar_time_sec": 0.07358799999929033,
+                "ar_throughput_tps": 190.24841006869343,
+                "spec_tokens_generated": 61,
+                "spec_time_sec": 0.28607580000061716,
+                "spec_throughput_tps": 213.23019982769742,
+                "speedup_factor": 1.1207988531978055,
+                "acceptance_rate": 0.3,
+                "total_proposals": 30,
+                "accepted_proposals": 9
+            }
+        ],
+        "avg_acceptance_rate": 0.3101010101010101,
+        "avg_speedup": 1.169826453779864
+    },
+    "score": {
+        "aether_score": 522.6112977452165,
+        "quality_breakdown": {
+            "perplexity_score": 65.94078736077472,
+            "syntax_score": 0.0,
+            "keyword_score": 8.976190476190474,
+            "aggregate_quality": 22.92390287489908
+        },
+        "efficiency_breakdown": {
+            "throughput_score": 100.0,
+            "ttft_score": 98.86670000119193,
+            "kv_score": 75.0,
+            "aggregate_efficiency": 92.16001000035757
+        },
+        "speculation_breakdown": {
+            "acceptance_score": 31.01010101010101,
+            "speedup_score": 33.96529075597279,
+            "aggregate_speculation": 32.4876958830369
+        },
+        "gating_breakdown": {
+            "gating_score": 89.4602644784736
+        }
+    }
+}

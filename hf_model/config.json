@@ -1,0 +1,32 @@
+{
+  "architectures": [
+    "AetherOmniForCausalLM"
+  ],
+  "auto_map": {
+    "AutoConfig": "configuration_aether_omni.AetherOmniConfig",
+    "AutoModelForCausalLM": "modeling_aether_omni.AetherOmniForCausalLM"
+  },
+  "bos_token_id": 1,
+  "d_ffn": 128,
+  "d_head": 16,
+  "d_latent_kv": 16,
+  "d_model": 64,
+  "dtype": "float32",
+  "eos_token_id": 2,
+  "hidden_size": 64,
+  "max_seq_len": 256,
+  "model_type": "aether_omni",
+  "mtp_alpha": 1.0,
+  "mtp_beta": 0.5,
+  "n_heads": 4,
+  "n_layers": 4,
+  "n_routed_experts": 4,
+  "num_attention_heads": 4,
+  "num_hidden_layers": 4,
+  "pad_token_id": 0,
+  "rope_theta": 10000.0,
+  "sparse_window": 64,
+  "top_k": 2,
+  "transformers_version": "5.9.0",
+  "vocab_size": 4096
+}

@@ -1,0 +1,11 @@
+{
+  "add_bos_token": true,
+  "add_eos_token": false,
+  "bos_token": "<bos>",
+  "clean_up_tokenization_spaces": true,
+  "eos_token": "<eos>",
+  "pad_token": "<pad>",
+  "unk_token": "<unk>",
+  "tokenizer_class": "PreTrainedTokenizerFast",
+  "model_max_length": 256
+}
