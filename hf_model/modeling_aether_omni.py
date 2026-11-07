@@ -3,7 +3,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 import math
 from typing import Optional, Tuple, Union, List, Dict
-from transformers import PreTrainedModel
+from transformers import PreTrainedModel, GenerationMixin
 from transformers.modeling_outputs import CausalLMOutputWithPast
 try:
     from .configuration_aether_omni import AetherOmniConfig
@@ -80,28 +80,21 @@ class MultiHeadLatentAttention(nn.Module):
         cos, sin = self.rope(T, x.device)
         Q, K = apply_rope(Q, K, cos[:T], sin[:T])
 
-        attn = torch.matmul(Q, K.transpose(-2, -1)) * self.scale
+        if self.is_global and attention_mask is None:
+            out = F.scaled_dot_product_attention(Q, K, V, is_causal=True)
+        else:
+            q = torch.arange(T, device=x.device)[:, None]
+            k = torch.arange(T, device=x.device)[None, :]
+            allowed = k <= q
+            if not self.is_global:
+                allowed = allowed & (k > q - self.window)  # sliding window (old mask was a no-op)
+            allowed = allowed[None, None]
+            if attention_mask is not None:  # 2D (B, T) padding mask, 1 = keep
+                allowed = allowed & attention_mask[:, None, None, :].bool()
+                allowed = allowed | torch.eye(T, dtype=torch.bool, device=x.device)  # no all-masked rows -> no NaN
+            out = F.scaled_dot_product_attention(Q, K, V, attn_mask=allowed)
 
-        pos = torch.arange(T, device=x.device)
-        causal = pos.unsqueeze(0) > pos.unsqueeze(1)
-        if not self.is_global:
-            window_mask = pos.unsqueeze(1) < (pos.unsqueeze(0) - self.window + 1)
-            causal = causal | window_mask
-
-        attn_mask = causal.unsqueeze(0).unsqueeze(0)
-        if attention_mask is not None:
-            # Merge with HF style attention mask
-            if attention_mask.dim() == 2:
-                # convert 2D mask (B, T) to 4D causal addition mask
-                h_mask = (1.0 - attention_mask[:, None, None, :].float()) * -10000.0
-                attn = attn + h_mask
-            elif attention_mask.dim() == 4:
-                attn = attn + attention_mask
-
-        attn = attn.masked_fill(attn_mask, float("-inf"))
-        attn = F.softmax(attn, dim=-1)
-
-        out = torch.matmul(attn, V).transpose(1, 2).contiguous().view(B, T, -1)
+        out = out.transpose(1, 2).contiguous().view(B, T, -1)
         return self.W_O(out)
 
 
@@ -138,15 +131,19 @@ class NodeBoundMoE(nn.Module):
         topk_w, topk_i = torch.topk(probs, k=self.top_k, dim=-1)
         topk_w = topk_w / (topk_w.sum(dim=-1, keepdim=True) + 1e-9)
 
+        # Switch-style load balance loss (~1.0 when balanced); read by AetherOmniForCausalLM.
+        n_e = probs.size(-1)
+        frac_routed = F.one_hot(topk_i, n_e).float().sum(-2).mean((0, 1)) / self.top_k
+        self.aux_loss = n_e * (frac_routed * probs.mean((0, 1))).sum()
+
         flat_x = x.reshape(-1, D)
         flat_out = torch.zeros_like(flat_x)
         flat_i = topk_i.reshape(-1, self.top_k)
         flat_w = topk_w.reshape(-1, self.top_k)
 
+        # No "skip empty expert" branch: every expert stays in the graph (DDP needs it) and no GPU sync.
         for ei, expert in enumerate(self.experts):
             mask = (flat_i == ei).any(dim=-1)
-            if not mask.any():
-                continue
             w = (flat_w * (flat_i == ei).float()).sum(dim=-1)
             flat_out[mask] += expert(flat_x[mask]) * w[mask].unsqueeze(-1)
 
@@ -233,7 +230,7 @@ class AetherOmniModel(AetherOmniPreTrainedModel):
         return self.final_norm(hidden_states)
 
 
-class AetherOmniForCausalLM(AetherOmniPreTrainedModel):
+class AetherOmniForCausalLM(AetherOmniPreTrainedModel, GenerationMixin):
     _tied_weights_keys = {
         "lm_head.weight": "model.tok_emb.weight",
         "mtp_head.weight": "model.tok_emb.weight"
@@ -252,6 +249,10 @@ class AetherOmniForCausalLM(AetherOmniPreTrainedModel):
         self.tie_weights()
 
         self.post_init()
+        # config.top_k is the MoE router's top-k; HF would otherwise read it as a sampling top_k.
+        if getattr(self, "generation_config", None) is not None:
+            from transformers import GenerationConfig
+            self.generation_config.top_k = GenerationConfig().top_k
 
     def tie_weights(self, *args, **kwargs):
         self.lm_head.weight = self.model.tok_emb.weight
@@ -298,11 +299,13 @@ class AetherOmniForCausalLM(AetherOmniPreTrainedModel):
 
         loss = None
         if labels is not None:
+            # HF convention: -100 is ignored; pad is ignored too.
+            labels = labels.masked_fill(labels == self.config.pad_token_id, -100)
             # Shift so that tokens < n predict n
             shift_logits = logits[..., :-1, :].contiguous()
             shift_labels = labels[..., 1:].contiguous()
             # Flatten the tokens
-            loss_fct = nn.CrossEntropyLoss(ignore_index=self.config.pad_token_id)
+            loss_fct = nn.CrossEntropyLoss(ignore_index=-100)
             loss = loss_fct(shift_logits.view(-1, self.config.vocab_size), shift_labels.view(-1))
             
             # Optional MTP loss calculation if targets are supplied
@@ -315,6 +318,7 @@ class AetherOmniForCausalLM(AetherOmniPreTrainedModel):
                 shift_mtp_labels = labels[..., 2:].contiguous()
                 mtp_loss = loss_fct(shift_mtp_logits.view(-1, self.config.vocab_size), shift_mtp_labels.view(-1))
                 loss = self.config.mtp_alpha * loss + self.config.mtp_beta * mtp_loss
+            loss = loss + self.config.router_aux_coef * sum(b.moe.aux_loss for b in self.model.blocks)
 
         if not return_dict:
             output = (logits,) + (hidden_states,)

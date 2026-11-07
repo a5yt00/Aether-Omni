@@ -20,6 +20,7 @@ class AetherOmniConfig(PretrainedConfig):
         rope_theta=10000.0,
         mtp_alpha=1.0,
         mtp_beta=0.5,
+        router_aux_coef=0.01,
         pad_token_id=0,
         bos_token_id=1,
         eos_token_id=2,
@@ -40,6 +41,7 @@ class AetherOmniConfig(PretrainedConfig):
         self.rope_theta = rope_theta
         self.mtp_alpha = mtp_alpha
         self.mtp_beta = mtp_beta
+        self.router_aux_coef = router_aux_coef
         
         # Hugging Face standard attributes
         self.num_hidden_layers = n_layers

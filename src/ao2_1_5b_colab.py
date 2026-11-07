@@ -282,6 +282,11 @@ class NodeBoundMoE(nn.Module):
         topk_w, topk_i = torch.topk(probs, k=self.top_k, dim=-1)
         topk_w = topk_w / (topk_w.sum(dim=-1, keepdim=True) + 1e-9)
 
+        # Switch-style load-balance loss; without it the router collapses onto 1-2 experts.
+        n_e = probs.size(-1)
+        frac_routed = F.one_hot(topk_i, n_e).float().sum(-2).mean((0, 1)) / self.top_k
+        self.aux_loss = n_e * (frac_routed * probs.mean((0, 1))).sum()
+
         flat_x   = x.reshape(-1, D)
         flat_out = torch.zeros_like(flat_x)
         flat_i   = topk_i.reshape(-1, self.top_k)
@@ -385,6 +390,7 @@ class AO2BlockGroup(nn.Module):
                         ignore_index=self.pad_id
                     )
                     loss = loss + self.mtp_beta * mtp_loss
+                loss = loss + 0.01 * sum(l.moe.aux_loss for l in self.layers)
 
         return x, logits, loss
 
@@ -464,7 +470,7 @@ class AO2Dataset(Dataset):
     def __init__(self, texts, tok, max_len=2048, stride=None):
         super().__init__()
         self.max_len = max_len
-        stride = stride or max_len // 2
+        stride = stride or max_len  # 50% overlap x 5 epochs = 10 passes over tiny data -> memorization
 
         print("Tokenizing corpus ...")
         all_ids = []
@@ -572,8 +578,7 @@ def train_local_loss_fast(model, dataset, epochs=5, micro_batch_size=4,
 
             for x, t1, t2 in micro_batches:
                 x, t1, t2 = x.to(device, non_blocking=True), t1.to(device, non_blocking=True), t2.to(device, non_blocking=True)
-                with torch.no_grad():
-                    h = model.tok_emb(x)
+                h = model.tok_emb(x)  # needs grad: block 0's loss is the only signal the embedding gets
                 current_hiddens.append(h)
                 targets_t1_list.append(t1)
                 targets_t2_list.append(t2)
@@ -611,23 +616,26 @@ def train_local_loss_fast(model, dataset, epochs=5, micro_batch_size=4,
                     block_accum_loss += loss.item()
                     next_hiddens.append(h_out.detach())
 
-                # Optimizer step once after all micro-batches
+                # Optimizer step once after all micro-batches.
+                # Block 0 also owns the embedding grads (same scaler), so step both together.
+                opts = [opt, emb_optimizer] if block_idx == 0 else [opt]
+                params = list(block.parameters()) + (list(model.tok_emb.parameters()) if block_idx == 0 else [])
                 if use_amp:
-                    scaler.unscale_(opt)
-                    nn.utils.clip_grad_norm_(block.parameters(), 1.0)
-                    scaler.step(opt)
+                    for o in opts:
+                        scaler.unscale_(o)
+                    nn.utils.clip_grad_norm_(params, 1.0)
+                    for o in opts:
+                        scaler.step(o)
                     scaler.update()
                 else:
-                    nn.utils.clip_grad_norm_(block.parameters(), 1.0)
-                    opt.step()
+                    nn.utils.clip_grad_norm_(params, 1.0)
+                    for o in opts:
+                        o.step()
 
-                opt.zero_grad()
+                for o in opts:
+                    o.zero_grad()
                 sched.step()
-
                 if block_idx == 0:
-                    nn.utils.clip_grad_norm_(model.tok_emb.parameters(), 1.0)
-                    emb_optimizer.step()
-                    emb_optimizer.zero_grad()
                     emb_scheduler.step()
 
                 # Offload block to CPU
