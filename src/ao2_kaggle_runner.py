@@ -80,7 +80,7 @@ print(f"GPUs: {GPUS} | repo files: {len(files())}")
 if "data/DONE" not in files():  # prep is resumable: each run continues from data/state.json
     if GPUS:
         print("WARNING: prepping data on a GPU session burns GPU quota. Accelerator=None is free.")
-    pull("data/state.json", "data/tokenizer.json")  # only the resume point, not the finished shards
+    pull("data/tokenizer.json", "data/*/state.json", "data/*/DONE")  # resume points only, not the shards
     try:
         run("prep", "--out", f"{R}/data", "--tokens", str(PREP_TOKENS), "--hours", f"{hours_left():.2f}")
     finally:

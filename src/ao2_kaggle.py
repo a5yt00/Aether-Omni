@@ -64,41 +64,70 @@ MIX = [  # ~35% filtered real text: language fluency
        (NEM, "Nemotron-Pretraining-Math-Textbooks", 0.05, None)]
 
 
+MAX_CHARS = 100_000  # cap per document: a few multi-MB PDFs would otherwise blow up encode_batch memory
+
+
+def rss():
+    try:
+        import psutil
+        return f"{psutil.Process().memory_info().rss / 1e9:.1f}GB RAM"
+    except ImportError:
+        return "RAM ?"
+
+
+def open_source(repo, cfg, filt):
+    from datasets import load_dataset
+    s = load_dataset(repo, cfg, split="train", streaming=True)
+    if "text" not in (s.column_names or ["text"]) and "content" in s.column_names:
+        s = s.rename_column("content", "text")  # e.g. Primus-FineWeb stores its text as "content"
+    if filt:  # filter BEFORE select_columns, which drops the score column
+        s = s.filter(lambda r, k=filt[0], m=filt[1]: r[k] is not None and r[k] >= m)
+    return s.select_columns(["text"])
+
+
 def prep(a):
+    """One source at a time, each up to share * tokens, into data/<NN>/. Training samples shards by size, so
+    the mix comes from the budgets. Never streaming all sources at once: some (DCLM-Edu, Nemotron) have
+    1-5 GB parquet row groups that are read whole; 14 open at once ran Kaggle's 30 GB out of memory."""
     import datasets
-    from datasets import load_dataset, interleave_datasets
     # ride out ~10 min network drops instead of killing the session (defaults: 20 x 5s)
     datasets.config.STREAMING_READ_MAX_RETRIES, datasets.config.STREAMING_READ_RETRY_INTERVAL = 60, 10
-    srcs = []
-    for repo, cfg, _, filt in MIX:
-        s = load_dataset(repo, cfg, split="train", streaming=True)
-        if "text" not in (s.column_names or ["text"]) and "content" in s.column_names:
-            s = s.rename_column("content", "text")  # e.g. Primus-FineWeb stores its text as "content"
-        if filt:  # filter BEFORE select_columns, which drops the score column
-            s = s.filter(lambda r, k=filt[0], m=filt[1]: r[k] is not None and r[k] >= m)
-        s = s.select_columns(["text"])
-        if s.features and s.features["text"] != datasets.Value("string"):  # large_string vs string won't interleave
-            s = s.cast_column("text", datasets.Value("string"))
-        srcs.append(s)
-    # all_exhausted: a small source cycles instead of ending the whole stream
-    ds = interleave_datasets(srcs, probabilities=[m[2] for m in MIX], seed=0, stopping_strategy="all_exhausted")
-    write_shards(ds, a.out, a.tokens, a.shard_tokens, a.hours)
+    os.makedirs(a.out, exist_ok=True)
+    deadline, tp = time.time() + a.hours * 3600, os.path.join(a.out, "tokenizer.json")
+    if not os.path.exists(tp):  # sample every source by its share, short slices, one source open at a time
+        def sample():
+            for repo, cfg, share, filt in MIX:
+                print(f"tokenizer sample: {cfg or repo} ({rss()})", flush=True)
+                for r, _ in zip(open_source(repo, cfg, filt), range(int(200_000 * share))):
+                    if r["text"]:
+                        yield r["text"][:4000]
+        tok = new_tokenizer()
+        tok.train_from_iterator(sample(), bpe_trainer(MODEL["vocab_size"]))
+        tok.save(tp)
+    tok = Tokenizer.from_file(tp)  # frozen once written: all shards share one vocabulary
+    for i, (repo, cfg, share, filt) in enumerate(MIX):
+        sub = os.path.join(a.out, f"{i:02d}")
+        if os.path.exists(os.path.join(sub, "DONE")):
+            continue
+        print(f"source {i}: {cfg or repo}, budget {share * a.tokens / 1e9:.2f}B tokens ({rss()})", flush=True)
+        write_shards(open_source(repo, cfg, filt), sub, share * a.tokens, a.shard_tokens, deadline, tok)
+        if time.time() > deadline:
+            break
+    if all(os.path.exists(os.path.join(a.out, f"{i:02d}", "DONE")) for i in range(len(MIX))):
+        open(os.path.join(a.out, "DONE"), "w").close()
+        print("prep done", flush=True)
+    else:
+        print("prep paused; rerun to resume", flush=True)
 
 
-def write_shards(ds, out, tokens, shard_tokens, hours, batch=1000):
+def write_shards(ds, out, tokens, shard_tokens, deadline, tok, batch=1000):
     """Resumable: shard i is only counted once fully written; state.json holds the stream position after it."""
     os.makedirs(out, exist_ok=True)
-    sp, tp = os.path.join(out, "state.json"), os.path.join(out, "tokenizer.json")
+    sp = os.path.join(out, "state.json")
     st = json.load(open(sp)) if os.path.exists(sp) else {"shards": 0, "tokens": 0, "stream": None}
-    if os.path.exists(tp):
-        tok = Tokenizer.from_file(tp)  # frozen once written: shards must share one vocabulary
-    else:
-        tok = new_tokenizer()
-        tok.train_from_iterator((r["text"] for r, _ in zip(ds, range(300_000))), bpe_trainer(MODEL["vocab_size"]))
-        tok.save(tp)
     if st["stream"]:
         ds.load_state_dict(st["stream"])
-    eos, t0, texts, f, written = tok.token_to_id("<eos>"), time.time(), [], None, 0
+    eos, texts, f, written = tok.token_to_id("<eos>"), [], None, 0
 
     def flush():
         nonlocal f, written
@@ -116,32 +145,30 @@ def write_shards(ds, out, tokens, shard_tokens, hours, batch=1000):
         os.replace(name + ".tmp", name)
         st.update(shards=st["shards"] + 1, tokens=st["tokens"] + written, stream=ds.state_dict())
         json.dump(st, open(sp + ".tmp", "w")); os.replace(sp + ".tmp", sp)
-        print(f"shard {st['shards']} done, {st['tokens'] / 1e9:.3f}B tokens", flush=True)
+        print(f"  shard {st['shards']} done, {st['tokens'] / 1e9:.3f}B tokens ({rss()})", flush=True)
 
     for row in ds:
         if not row["text"]:  # None/empty rows would crash encode_batch
             continue
-        texts.append(row["text"])
+        texts.append(row["text"][:MAX_CHARS])
         if len(texts) < batch:
             continue
         flush()
         if written >= shard_tokens or st["tokens"] + written >= tokens:
             close_shard()
-            if st["tokens"] >= tokens or time.time() - t0 > hours * 3600:
+            if st["tokens"] >= tokens or time.time() > deadline:
                 break
-    else:  # stream really ended
+    else:  # source ran out before its budget: keep what it has (training samples by size)
         if texts:
             flush()
         if f is not None:
             close_shard()
+        print(f"  source exhausted at {st['tokens'] / 1e9:.3f}B of {tokens / 1e9:.2f}B budget", flush=True)
         st["tokens"] = max(st["tokens"], tokens)
     if f is not None:  # unfinished shard: discard, it is rewritten from state.json next run
         f.close(); os.remove(f.name)
     if st["tokens"] >= tokens:
         open(os.path.join(out, "DONE"), "w").close()
-        print("prep done", flush=True)
-    else:
-        print(f"prep paused at {st['tokens'] / 1e9:.3f}B tokens; rerun to resume", flush=True)
 
 
 def encode_chat(tok, msgs, T):
@@ -156,7 +183,7 @@ def encode_chat(tok, msgs, T):
 
 
 def load_data(path):
-    files = sorted(glob.glob(os.path.join(path, "train_*.bin"))) if os.path.isdir(path) else [path]
+    files = sorted(glob.glob(os.path.join(path, "**", "train_*.bin"), recursive=True)) if os.path.isdir(path) else [path]
     return [np.memmap(f, np.uint16, "r") for f in files]
 
 
@@ -360,14 +387,31 @@ def selftest():
     from datasets import Dataset
     MODEL["vocab_size"] = tok.get_vocab_size()
     pd = os.path.join(d, "prep")
-    os.makedirs(pd); shutil.copy(os.path.join(d, "tokenizer.json"), pd)
     mk = lambda: Dataset.from_dict({"text": [f"hello world {i}" for i in range(400)]}).to_iterable_dataset()
-    write_shards(mk(), pd, 1e9, 200, hours=0, batch=10)
+    write_shards(mk(), pd, 1e9, 200, time.time(), tok, batch=10)  # deadline already passed: stop after 1 shard
     assert json.load(open(os.path.join(pd, "state.json")))["shards"] == 1 and not os.path.exists(os.path.join(pd, "DONE"))
-    write_shards(mk(), pd, 1e9, 200, hours=1, batch=10)
+    write_shards(mk(), pd, 1e9, 200, time.time() + 3600, tok, batch=10)
     docs = sum(int(np.sum(np.fromfile(f, np.uint16) == tok.token_to_id("<eos>"))) for f in glob.glob(os.path.join(pd, "train_*.bin")))
     assert docs == 400 and os.path.exists(os.path.join(pd, "DONE")), docs
     assert len(load_data(pd)) > 1 and pretrain_batch(load_data(pd), torch.Generator().manual_seed(0), 2, 8)[0].shape == (2, 8)
+    # full prep(): sources one at a time with budgets by share, shared tokenizer, top-level DONE
+    global MIX, open_source
+    saved = MIX, open_source
+    fake = {"a": [f"hello world {i}" for i in range(20000)], "b": [f"hi there user {i}" for i in range(20000)]}
+    MIX = [("a", None, 0.75, None), ("b", None, 0.25, None)]
+    open_source = lambda repo, cfg, filt: Dataset.from_dict({"text": fake[repo]}).to_iterable_dataset()
+    MODEL["vocab_size"] = 300
+    try:
+        out = os.path.join(d, "mix")
+        prep(argparse.Namespace(out=out, tokens=40000, shard_tokens=10000, hours=1))
+        got = [sum(len(np.fromfile(f, np.uint16)) for f in glob.glob(os.path.join(out, f"{i:02d}", "*.bin")))
+               for i in range(2)]
+        assert os.path.exists(os.path.join(out, "DONE")) and os.path.exists(os.path.join(out, "tokenizer.json"))
+        # budgets 30k / 10k tokens; may overshoot by <1 write batch (1000 docs, ~6k tokens here)
+        assert 30000 <= got[0] <= 37000 and 10000 <= got[1] <= 17000, got
+        assert len(load_data(out)) == sum(len(glob.glob(os.path.join(out, f"{i:02d}", "*.bin"))) for i in range(2))
+    finally:
+        MIX, open_source = saved
     print(f"selftest ok: loss {first:.2f} -> {last:.2f}, resume ok, prep resume ok")
 
 
