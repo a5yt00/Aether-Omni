@@ -65,7 +65,10 @@ MIX = [  # ~35% filtered real text: language fluency
 
 
 def prep(a):
+    import datasets
     from datasets import load_dataset, interleave_datasets
+    # ride out ~10 min network drops instead of killing the session (defaults: 20 x 5s)
+    datasets.config.STREAMING_READ_MAX_RETRIES, datasets.config.STREAMING_READ_RETRY_INTERVAL = 60, 10
     srcs = []
     for repo, cfg, _, filt in MIX:
         s = load_dataset(repo, cfg, split="train", streaming=True)
@@ -111,6 +114,8 @@ def write_shards(ds, out, tokens, shard_tokens, hours, batch=1000):
         print(f"shard {st['shards']} done, {st['tokens'] / 1e9:.3f}B tokens", flush=True)
 
     for row in ds:
+        if not row["text"]:  # None/empty rows would crash encode_batch
+            continue
         texts.append(row["text"])
         if len(texts) < batch:
             continue
