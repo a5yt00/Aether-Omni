@@ -94,23 +94,17 @@ def prep(a):
     datasets.config.STREAMING_READ_MAX_RETRIES, datasets.config.STREAMING_READ_RETRY_INTERVAL = 60, 10
     os.makedirs(a.out, exist_ok=True)
     deadline, tp = time.time() + a.hours * 3600, os.path.join(a.out, "tokenizer.json")
-    if not os.path.exists(tp):  # sample every source by its share, short slices, one source open at a time
-        def sample():
-            for repo, cfg, share, filt in MIX:
-                print(f"tokenizer sample: {cfg or repo} ({rss()})", flush=True)
-                for r, _ in zip(open_source(repo, cfg, filt), range(int(200_000 * share))):
-                    if r["text"]:
-                        yield r["text"][:4000]
-        tok = new_tokenizer()
-        tok.train_from_iterator(sample(), bpe_trainer(MODEL["vocab_size"]))
-        tok.save(tp)
-    tok = Tokenizer.from_file(tp)  # frozen once written: all shards share one vocabulary
-    for i, (repo, cfg, share, filt) in enumerate(MIX):
+    # Each step runs in a fresh process: arrow/python never hand freed memory back to the OS, so in one
+    # process RAM ratcheted to 13 GB and DCLM-Edu's 4.8 GB row group (+16 GB) then hit Kaggle's 30 GB.
+    run = isolated if getattr(a, "isolate", True) else (lambda fn, *args: fn(*args))
+    if not os.path.exists(tp):
+        run(prep_tokenizer, tp)
+    for i, (repo, cfg, share, _) in enumerate(MIX):
         sub = os.path.join(a.out, f"{i:02d}")
         if os.path.exists(os.path.join(sub, "DONE")):
             continue
-        print(f"source {i}: {cfg or repo}, budget {share * a.tokens / 1e9:.2f}B tokens ({rss()})", flush=True)
-        write_shards(open_source(repo, cfg, filt), sub, share * a.tokens, a.shard_tokens, deadline, tok)
+        print(f"source {i}: {cfg or repo}, budget {share * a.tokens / 1e9:.2f}B tokens", flush=True)
+        run(prep_source, i, sub, share * a.tokens, a.shard_tokens, deadline, tp)
         if time.time() > deadline:
             break
     if all(os.path.exists(os.path.join(a.out, f"{i:02d}", "DONE")) for i in range(len(MIX))):
@@ -118,6 +112,33 @@ def prep(a):
         print("prep done", flush=True)
     else:
         print("prep paused; rerun to resume", flush=True)
+
+
+def isolated(fn, *args):
+    import multiprocessing
+    p = multiprocessing.get_context("spawn").Process(target=fn, args=args)
+    p.start(); p.join()
+    if p.exitcode:  # -9 = killed for memory; completed shards are already on disk
+        raise RuntimeError(f"{fn.__name__}{args[:1]} exited with code {p.exitcode}")
+
+
+def prep_tokenizer(tp):
+    def sample():  # every source by its share, short slices, one source open at a time
+        for repo, cfg, share, filt in MIX:
+            print(f"tokenizer sample: {cfg or repo} ({rss()})", flush=True)
+            for r, _ in zip(open_source(repo, cfg, filt), range(int(200_000 * share))):
+                if r["text"]:
+                    yield r["text"][:4000]
+    tok = new_tokenizer()
+    tok.train_from_iterator(sample(), bpe_trainer(MODEL["vocab_size"]))
+    tok.save(tp)
+
+
+def prep_source(i, sub, tokens, shard_tokens, deadline, tp):
+    import datasets
+    datasets.config.STREAMING_READ_MAX_RETRIES, datasets.config.STREAMING_READ_RETRY_INTERVAL = 60, 10
+    repo, cfg, _, filt = MIX[i]
+    write_shards(open_source(repo, cfg, filt), sub, tokens, shard_tokens, deadline, Tokenizer.from_file(tp))
 
 
 def write_shards(ds, out, tokens, shard_tokens, deadline, tok, batch=1000):
@@ -403,7 +424,7 @@ def selftest():
     MODEL["vocab_size"] = 300
     try:
         out = os.path.join(d, "mix")
-        prep(argparse.Namespace(out=out, tokens=40000, shard_tokens=10000, hours=1))
+        prep(argparse.Namespace(out=out, tokens=40000, shard_tokens=10000, hours=1, isolate=False))
         got = [sum(len(np.fromfile(f, np.uint16)) for f in glob.glob(os.path.join(out, f"{i:02d}", "*.bin")))
                for i in range(2)]
         assert os.path.exists(os.path.join(out, "DONE")) and os.path.exists(os.path.join(out, "tokenizer.json"))
@@ -412,6 +433,14 @@ def selftest():
         assert len(load_data(out)) == sum(len(glob.glob(os.path.join(out, f"{i:02d}", "*.bin"))) for i in range(2))
     finally:
         MIX, open_source = saved
+    # isolated(): step runs in a spawned child; a child failure (e.g. -9 OOM kill) is surfaced, not ignored
+    isolated(os.makedirs, os.path.join(d, "child_made"))
+    assert os.path.isdir(os.path.join(d, "child_made"))
+    try:
+        isolated(sys.exit, 7)
+        raise AssertionError("child failure was swallowed")
+    except RuntimeError:
+        pass
     print(f"selftest ok: loss {first:.2f} -> {last:.2f}, resume ok, prep resume ok")
 
 
