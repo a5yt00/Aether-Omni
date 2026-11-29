@@ -15,7 +15,7 @@ Kaggle (Settings -> Internet ON). Get the repo in:  !git clone <your repo url> &
 Check `tok/s` in the first log lines and set --tokens = tok/s * seconds you can afford (changeable on
 --resume until 80% of the run, when LR decay starts).
 """
-import argparse, os, shutil, sys, time
+import argparse, glob, json, os, shutil, sys, time
 import numpy as np, torch
 import torch.distributed as dist
 from tokenizers import Tokenizer, models, trainers, pre_tokenizers, decoders
@@ -40,31 +40,98 @@ def bpe_trainer(vocab):
                                initial_alphabet=pre_tokenizers.ByteLevel.alphabet())
 
 
-# (repo, config, share). All stream with inline "text". Primus is gated: accept terms on HF, set HF_TOKEN.
-MIX = [("HuggingFaceFW/fineweb-edu", "sample-10BT", 0.55),            # educational web: the backbone
-       ("HuggingFaceTB/smollm-corpus", "cosmopedia-v2", 0.10),         # synthetic textbooks, big win at small scale
-       ("trendmicro-ailab/Primus-FineWeb", None, 0.15),                # cybersecurity-filtered FineWeb (2.57B tok)
-       ("OpenCoder-LLM/opc-annealing-corpus", "algorithmic_corpus", 0.08),      # real code from Stack v2
-       ("OpenCoder-LLM/opc-annealing-corpus", "synthetic_code_snippet", 0.07),  # clean synthetic code
-       ("HuggingFaceTB/finemath", "finemath-4plus", 0.05)]             # math reasoning
+# Cognitive-core mix (Karpathy): spend capacity on HOW to think, not on memorized trivia; facts come from
+# retrieval at inference. (repo, config, share, (score_column, min) or None). Columns verified on HF 2026-11-29.
+# Teachers are OPEN models (DeepSeek-R1/V3, Mixtral, Llama3-70B, Qwen3). Gated: Primus-FineWeb (set HF_TOKEN).
+NEM = "nvidia/Nemotron-Pretraining-Specialized-v1"
+MIX = [  # ~35% filtered real text: language fluency
+       ("HuggingFaceFW/fineweb-edu", "default", 0.17, ("int_score", 4)),    # top edu web (Llama3-70B scored)
+       ("HuggingFaceTB/dclm-edu", None, 0.07, ("edu_int_score", 3)),
+       ("HuggingFaceFW/finepdfs-edu", "eng_Latn", 0.06, None),              # long-form PDFs, Qwen3-235B scored
+       ("trendmicro-ailab/Primus-FineWeb", None, 0.05, None),               # cyber vocabulary; facts -> retrieval
+       # ~40% distilled synthetic: reasoning-dense text written by big models
+       ("HuggingFaceTB/smollm-corpus", "cosmopedia-v2", 0.10, None),        # textbooks (Mixtral)
+       (NEM, "Nemotron-Pretraining-Wiki-Rewrite", 0.08, None),
+       (NEM, "Nemotron-Pretraining-RQA", 0.08, None),
+       (NEM, "Nemotron-Pretraining-InfiniByte-Reasoning", 0.08, None),
+       (NEM, "Nemotron-Pretraining-STEM-SFT", 0.06, None),
+       # ~15% code
+       ("OpenCoder-LLM/opc-annealing-corpus", "algorithmic_corpus", 0.05, None),
+       ("OpenCoder-LLM/opc-annealing-corpus", "synthetic_code_snippet", 0.05, None),
+       (NEM, "Nemotron-Pretraining-Scientific-Coding", 0.05, None),
+       # ~10% math
+       ("HuggingFaceTB/finemath", "finemath-4plus", 0.05, None),
+       (NEM, "Nemotron-Pretraining-Math-Textbooks", 0.05, None)]
 
 
 def prep(a):
     from datasets import load_dataset, interleave_datasets
-    os.makedirs(a.out, exist_ok=True)
-    srcs = [load_dataset(r, c, split="train", streaming=True).select_columns(["text"]) for r, c, _ in MIX]
-    ds = interleave_datasets(srcs, probabilities=[w for *_, w in MIX], seed=0)
-    tok = new_tokenizer()
-    tok.train_from_iterator((r["text"] for r, _ in zip(ds, range(300_000))), bpe_trainer(MODEL["vocab_size"]))
-    tok.save(os.path.join(a.out, "tokenizer.json"))
-    eos, n = tok.token_to_id("<eos>"), 0
-    with open(os.path.join(a.out, "train.bin"), "wb") as f:  # uint16 is fine: vocab < 65536
-        for batch in ds.iter(batch_size=2000):
-            for e in tok.encode_batch(batch["text"]):
-                f.write(np.array(e.ids + [eos], np.uint16).tobytes()); n += len(e.ids) + 1
-            print(f"{n / 1e9:.3f}B tokens", flush=True)
-            if n >= a.tokens:
+    srcs = []
+    for repo, cfg, _, filt in MIX:
+        s = load_dataset(repo, cfg, split="train", streaming=True)
+        if filt:  # filter BEFORE select_columns, which drops the score column
+            s = s.filter(lambda r, k=filt[0], m=filt[1]: r[k] is not None and r[k] >= m)
+        srcs.append(s.select_columns(["text"]))
+    # all_exhausted: a small source cycles instead of ending the whole stream
+    ds = interleave_datasets(srcs, probabilities=[m[2] for m in MIX], seed=0, stopping_strategy="all_exhausted")
+    write_shards(ds, a.out, a.tokens, a.shard_tokens, a.hours)
+
+
+def write_shards(ds, out, tokens, shard_tokens, hours, batch=1000):
+    """Resumable: shard i is only counted once fully written; state.json holds the stream position after it."""
+    os.makedirs(out, exist_ok=True)
+    sp, tp = os.path.join(out, "state.json"), os.path.join(out, "tokenizer.json")
+    st = json.load(open(sp)) if os.path.exists(sp) else {"shards": 0, "tokens": 0, "stream": None}
+    if os.path.exists(tp):
+        tok = Tokenizer.from_file(tp)  # frozen once written: shards must share one vocabulary
+    else:
+        tok = new_tokenizer()
+        tok.train_from_iterator((r["text"] for r, _ in zip(ds, range(300_000))), bpe_trainer(MODEL["vocab_size"]))
+        tok.save(tp)
+    if st["stream"]:
+        ds.load_state_dict(st["stream"])
+    eos, t0, texts, f, written = tok.token_to_id("<eos>"), time.time(), [], None, 0
+
+    def flush():
+        nonlocal f, written
+        if f is None:
+            f, written = open(os.path.join(out, f"train_{st['shards']:04d}.bin.tmp"), "wb"), 0
+        for e in tok.encode_batch(texts):
+            f.write(np.array(e.ids + [eos], np.uint16).tobytes())  # uint16 is fine: vocab < 65536
+            written += len(e.ids) + 1
+        texts.clear()
+
+    def close_shard():
+        nonlocal f
+        f.close(); f = None
+        name = os.path.join(out, f"train_{st['shards']:04d}.bin")
+        os.replace(name + ".tmp", name)
+        st.update(shards=st["shards"] + 1, tokens=st["tokens"] + written, stream=ds.state_dict())
+        json.dump(st, open(sp + ".tmp", "w")); os.replace(sp + ".tmp", sp)
+        print(f"shard {st['shards']} done, {st['tokens'] / 1e9:.3f}B tokens", flush=True)
+
+    for row in ds:
+        texts.append(row["text"])
+        if len(texts) < batch:
+            continue
+        flush()
+        if written >= shard_tokens or st["tokens"] + written >= tokens:
+            close_shard()
+            if st["tokens"] >= tokens or time.time() - t0 > hours * 3600:
                 break
+    else:  # stream really ended
+        if texts:
+            flush()
+        if f is not None:
+            close_shard()
+        st["tokens"] = max(st["tokens"], tokens)
+    if f is not None:  # unfinished shard: discard, it is rewritten from state.json next run
+        f.close(); os.remove(f.name)
+    if st["tokens"] >= tokens:
+        open(os.path.join(out, "DONE"), "w").close()
+        print("prep done", flush=True)
+    else:
+        print(f"prep paused at {st['tokens'] / 1e9:.3f}B tokens; rerun to resume", flush=True)
 
 
 def encode_chat(tok, msgs, T):
@@ -78,16 +145,25 @@ def encode_chat(tok, msgs, T):
     return ids[:T], lab[:T]
 
 
+def load_data(path):
+    files = sorted(glob.glob(os.path.join(path, "train_*.bin"))) if os.path.isdir(path) else [path]
+    return [np.memmap(f, np.uint16, "r") for f in files]
+
+
 def pretrain_batch(data, g, bs, T):
-    ix = torch.randint(len(data) - T, (bs,), generator=g).tolist()
-    x = torch.stack([torch.from_numpy(data[i:i + T].astype(np.int64)) for i in ix])
+    sizes = torch.tensor([max(len(d) - T, 0) for d in data], dtype=torch.float)
+    rows = []
+    for s in torch.multinomial(sizes, bs, replacement=True, generator=g).tolist():  # shard ~ its size
+        i = int(torch.randint(len(data[s]) - T, (1,), generator=g))
+        rows.append(torch.from_numpy(data[s][i:i + T].astype(np.int64)))
+    x = torch.stack(rows)
     return x, x  # model shifts labels itself
 
 
 # (repo, split, share). Distilled from big OPEN teachers whose licenses allow training on outputs.
-SFT_MIX = [("HuggingFaceTB/smol-smoltalk", "train", 0.60),            # general chat, built for small models
-           ("nvidia/OpenMathInstruct-2", "train_1M", 0.35),           # short step-by-step math, Llama-3.1-405B
-           ("trendmicro-ailab/Primus-Reasoning", "train", 0.05)]      # cyber reasoning (o1/R1), gated, 4k rows
+# Primus-Reasoning removed: its tasks are CTIBench's (CTI-MCQ/RCM/VSP/ATE), the benchmark you'd report on.
+SFT_MIX = [("HuggingFaceTB/smol-smoltalk", "train", 0.65),            # general chat, built for small models
+           ("nvidia/OpenMathInstruct-2", "train_1M", 0.35)]           # short step-by-step math, Llama-3.1-405B
 
 
 def sft_batch(srcs, tok, g, bs, T):
@@ -151,7 +227,7 @@ def train(a):
     model = torch.nn.parallel.DistributedDataParallel(raw, device_ids=[torch.cuda.current_device()]) if ddp else raw
 
     if a.mode == "pretrain":
-        data = np.memmap(a.data, np.uint16, "r")
+        data = load_data(a.data)
         total = a.steps or int(a.tokens // (a.bs * a.T * a.accum * world))
         get = lambda g: pretrain_batch(data, g, a.bs, a.T)
     else:
@@ -270,7 +346,19 @@ def selftest():
     assert last < first / 2, (first, last)
     train(parser().parse_args(base + ["--steps", "70", "--resume", os.path.join(d, "ckpt.pt")]))
     assert torch.load(os.path.join(d, "ckpt.pt"))["step"] == 70
-    print(f"selftest ok: loss {first:.2f} -> {last:.2f}, resume ok")
+    # prep resume: stop after the first shard (hours=0), rerun, and get every doc exactly once across shards
+    from datasets import Dataset
+    MODEL["vocab_size"] = tok.get_vocab_size()
+    pd = os.path.join(d, "prep")
+    os.makedirs(pd); shutil.copy(os.path.join(d, "tokenizer.json"), pd)
+    mk = lambda: Dataset.from_dict({"text": [f"hello world {i}" for i in range(400)]}).to_iterable_dataset()
+    write_shards(mk(), pd, 1e9, 200, hours=0, batch=10)
+    assert json.load(open(os.path.join(pd, "state.json")))["shards"] == 1 and not os.path.exists(os.path.join(pd, "DONE"))
+    write_shards(mk(), pd, 1e9, 200, hours=1, batch=10)
+    docs = sum(int(np.sum(np.fromfile(f, np.uint16) == tok.token_to_id("<eos>"))) for f in glob.glob(os.path.join(pd, "train_*.bin")))
+    assert docs == 400 and os.path.exists(os.path.join(pd, "DONE")), docs
+    assert len(load_data(pd)) > 1 and pretrain_batch(load_data(pd), torch.Generator().manual_seed(0), 2, 8)[0].shape == (2, 8)
+    print(f"selftest ok: loss {first:.2f} -> {last:.2f}, resume ok, prep resume ok")
 
 
 def parser():
@@ -279,6 +367,7 @@ def parser():
     p.add_argument("--data"); p.add_argument("--tok"); p.add_argument("--resume"); p.add_argument("--init")
     p.add_argument("--out", default="/kaggle/working" if os.path.isdir("/kaggle") else "out")
     p.add_argument("--tokens", type=float, default=1.2e9)
+    p.add_argument("--shard_tokens", type=float, default=2.5e8)  # prep: ~500 MB per shard
     p.add_argument("--steps", type=int, default=0)
     p.add_argument("--bs", type=int, default=8)       # per-GPU micro-batch; lower it (and raise --accum) on OOM
     p.add_argument("--T", type=int, default=1024)

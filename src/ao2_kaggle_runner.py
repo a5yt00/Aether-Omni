@@ -6,8 +6,9 @@
 #
 # **One-time setup**
 # 1. Add-ons -> Secrets: `HF_TOKEN` (a Hugging Face token with **write** access). Settings: Internet **On**.
-# 2. Accept the terms on HF for `trendmicro-ailab/Primus-FineWeb` and `trendmicro-ailab/Primus-Reasoning`.
-# 3. **First run with Accelerator = None**: it only prepares data (CPU, uses no GPU quota).
+# 2. Accept the terms on HF for `trendmicro-ailab/Primus-FineWeb`.
+# 3. **Run with Accelerator = None until it prints `data: done`**: data prep is CPU-only (no GPU quota) and
+#    resumes across runs, so it may take a few sessions.
 # 4. Switch Accelerator to **GPU T4 x2** and re-run (Save & Run All) until it prints `ALL DONE`.
 
 # %%
@@ -42,8 +43,8 @@ def pull(*patterns):
 
 
 def push(sub):
-    if os.path.isdir(f"{R}/{sub}"):
-        api.upload_folder(repo_id=HF_REPO, folder_path=f"{R}/{sub}", path_in_repo=sub)
+    if os.path.isdir(f"{R}/{sub}"):  # *.tmp = half-written file, never upload it
+        api.upload_folder(repo_id=HF_REPO, folder_path=f"{R}/{sub}", path_in_repo=sub, ignore_patterns=["*.tmp"])
         print(f"uploaded {sub}/ to {HF_REPO}")
 
 
@@ -66,11 +67,16 @@ print(f"GPUs: {GPUS} | repo files: {len(files())}")
 # ## Stage 1: data (run with Accelerator = None)
 
 # %%
-if "data/train.bin" not in files():
+if "data/DONE" not in files():  # prep is resumable: each run continues from data/state.json
     if GPUS:
         print("WARNING: prepping data on a GPU session burns GPU quota. Accelerator=None is free.")
-    run("prep", "--out", f"{R}/data", "--tokens", str(PREP_TOKENS))
-    push("data")
+    pull("data/state.json", "data/tokenizer.json")  # only the resume point, not the finished shards
+    try:
+        run("prep", "--out", f"{R}/data", "--tokens", str(PREP_TOKENS), "--hours", f"{hours_left():.2f}")
+    finally:
+        push("data")
+    if "data/DONE" not in files():
+        print("data: not finished yet. Save & Run All again (keep Accelerator = None).")
 else:
     print("data: done")
 
@@ -78,13 +84,15 @@ else:
 # ## Stage 2: pretraining (GPU, resumes across sessions)
 
 # %%
-if GPUS and "pretrain/hf/config.json" not in files() and hours_left() > 0.5:
+if GPUS and "data/DONE" in files() and "pretrain/hf/config.json" not in files() and hours_left() > 0.5:
     pull("data/*", "pretrain/ckpt.pt", "pretrain/tokenizer.json")
     resume = ["--resume", f"{R}/pretrain/ckpt.pt"] if os.path.exists(f"{R}/pretrain/ckpt.pt") else []
     try:
-        run("pretrain", "--data", f"{R}/data/train.bin", "--out", f"{R}/pretrain", "--tokens", str(TOKENS), *resume)
+        run("pretrain", "--data", f"{R}/data", "--out", f"{R}/pretrain", "--tokens", str(TOKENS), *resume)
     finally:
         push("pretrain")  # upload whatever was saved, even if training crashed
+elif "data/DONE" not in files():
+    print("pretrain waits for data prep to finish")
 elif not GPUS:
     print("no GPU: switch Accelerator to GPU T4 x2 and run again")
 else:
