@@ -76,7 +76,10 @@ def prep(a):
             s = s.rename_column("content", "text")  # e.g. Primus-FineWeb stores its text as "content"
         if filt:  # filter BEFORE select_columns, which drops the score column
             s = s.filter(lambda r, k=filt[0], m=filt[1]: r[k] is not None and r[k] >= m)
-        srcs.append(s.select_columns(["text"]))
+        s = s.select_columns(["text"])
+        if s.features and s.features["text"] != datasets.Value("string"):  # large_string vs string won't interleave
+            s = s.cast_column("text", datasets.Value("string"))
+        srcs.append(s)
     # all_exhausted: a small source cycles instead of ending the whole stream
     ds = interleave_datasets(srcs, probabilities=[m[2] for m in MIX], seed=0, stopping_strategy="all_exhausted")
     write_shards(ds, a.out, a.tokens, a.shard_tokens, a.hours)
