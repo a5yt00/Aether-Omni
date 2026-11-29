@@ -72,6 +72,8 @@ def prep(a):
     srcs = []
     for repo, cfg, _, filt in MIX:
         s = load_dataset(repo, cfg, split="train", streaming=True)
+        if "text" not in (s.column_names or ["text"]) and "content" in s.column_names:
+            s = s.rename_column("content", "text")  # e.g. Primus-FineWeb stores its text as "content"
         if filt:  # filter BEFORE select_columns, which drops the score column
             s = s.filter(lambda r, k=filt[0], m=filt[1]: r[k] is not None and r[k] >= m)
         srcs.append(s.select_columns(["text"]))
