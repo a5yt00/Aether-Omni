@@ -12,7 +12,7 @@
 # 4. Switch Accelerator to **GPU T4 x2** and re-run (Save & Run All) until it prints `ALL DONE`.
 
 # %%
-HF_REPO       = "a5yt00/aether-omni-2-run"                  # private repo, created automatically
+HF_REPO       = ""      # "" = <your HF username>/aether-omni-2-run (private, created automatically)
 GIT_URL       = "https://github.com/a5yt00/Aether-Omni.git"  # must contain src/ao2_kaggle.py (push first!)
 TOKENS        = 1.2e9   # pretraining tokens. Read tok/s from the log, then set tok/s * seconds you can afford
 PREP_TOKENS   = 5e9     # tokens written by prep (~10 GB); enough that TOKENS can grow without repeating data
@@ -28,6 +28,13 @@ os.environ["HF_TOKEN"] = UserSecretsClient().get_secret("HF_TOKEN")
 from huggingface_hub import HfApi, snapshot_download
 
 api = HfApi()
+me = api.whoami()  # the account HF_TOKEN belongs to (may differ from your GitHub name)
+role = me.get("auth", {}).get("accessToken", {}).get("role")
+if role == "read":
+    raise SystemExit("HF_TOKEN is read-only. Create a token with WRITE access at "
+                     "https://huggingface.co/settings/tokens and update the Kaggle secret.")
+HF_REPO = HF_REPO or f"{me['name']}/aether-omni-2-run"
+print(f"HF account: {me['name']} | token role: {role} | repo: {HF_REPO}")
 api.create_repo(HF_REPO, private=True, exist_ok=True)
 CODE, R = "/tmp/Aether-Omni", "/tmp/run"  # big files stay off /kaggle/working (20 GB output cap)
 if not os.path.isdir(CODE):
