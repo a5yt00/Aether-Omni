@@ -33,7 +33,8 @@ role = me.get("auth", {}).get("accessToken", {}).get("role")
 if role == "read":
     raise SystemExit("HF_TOKEN is read-only. Create a token with WRITE access at "
                      "https://huggingface.co/settings/tokens and update the Kaggle secret.")
-HF_REPO = HF_REPO or f"{me['name']}/aether-omni-2-run"
+if "/" not in HF_REPO:  # "" or a bare name -> put it under the token's account
+    HF_REPO = f"{me['name']}/{HF_REPO or 'aether-omni-2-run'}"
 print(f"HF account: {me['name']} | token role: {role} | repo: {HF_REPO}")
 api.create_repo(HF_REPO, private=True, exist_ok=True)
 CODE, R = "/tmp/Aether-Omni", "/tmp/run"  # big files stay off /kaggle/working (20 GB output cap)
