@@ -253,7 +253,10 @@ def build(tok):
 
 
 def tok_path(a):
-    return a.tok or os.path.join(os.path.dirname(a.data or a.resume or a.init), "tokenizer.json")
+    if a.tok:
+        return a.tok
+    p = a.data or a.resume or a.init  # --data may be the shard folder itself, or a single .bin file
+    return os.path.join(p if os.path.isdir(p) else os.path.dirname(p), "tokenizer.json")
 
 
 def train(a):
@@ -431,6 +434,12 @@ def selftest():
         # budgets 30k / 10k tokens; may overshoot by <1 write batch (1000 docs, ~6k tokens here)
         assert 30000 <= got[0] <= 37000 and 10000 <= got[1] <= 17000, got
         assert len(load_data(out)) == sum(len(glob.glob(os.path.join(out, f"{i:02d}", "*.bin"))) for i in range(2))
+        # pretrain is launched with --data <prep folder>: the tokenizer must be found inside it
+        ns = argparse.Namespace(tok=None, data=out, resume=None, init=None)
+        assert tok_path(ns) == os.path.join(out, "tokenizer.json") and os.path.exists(tok_path(ns))
+        first2, last2 = train(parser().parse_args(["pretrain", "--data", out, "--steps", "5", "--bs", "2", "--T", "16",
+                                                   "--accum", "1", "--lr", "3e-3", "--out", os.path.join(d, "pt2")]))
+        assert last2 == last2, "pretrain from a prep folder ran"  # not NaN
     finally:
         MIX, open_source = saved
     # isolated(): step runs in a spawned child; a child failure (e.g. -9 OOM kill) is surfaced, not ignored
