@@ -16,6 +16,7 @@ Check `tok/s` in the first log lines and set --tokens = tok/s * seconds you can 
 --resume until 80% of the run, when LR decay starts).
 """
 import argparse, glob, json, os, shutil, sys, time
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")  # T4 OOM'd with 3.6 GB fragmented
 import numpy as np, torch
 import torch.distributed as dist
 from tokenizers import Tokenizer, models, trainers, pre_tokenizers, decoders
@@ -276,7 +277,7 @@ def train(a):
         ck = torch.load(a.resume or a.init, map_location="cpu")
         raw.load_state_dict(ck["model"])
     raw.to(dev)
-    raw.model.gradient_checkpointing = a.mode == "pretrain"
+    raw.model.gradient_checkpointing = True  # needed on 15 GB T4s for pretrain and sft alike
     params = [p for p in raw.parameters() if p.requires_grad]
     opt = torch.optim.AdamW([{"params": [p for p in params if p.dim() >= 2], "weight_decay": 0.1},
                              {"params": [p for p in params if p.dim() < 2], "weight_decay": 0.0}],
@@ -461,9 +462,9 @@ def parser():
     p.add_argument("--tokens", type=float, default=1.2e9)
     p.add_argument("--shard_tokens", type=float, default=2.5e8)  # prep: ~500 MB per shard
     p.add_argument("--steps", type=int, default=0)
-    p.add_argument("--bs", type=int, default=8)       # per-GPU micro-batch; lower it (and raise --accum) on OOM
+    p.add_argument("--bs", type=int, default=4)       # per-GPU micro-batch (8 OOM'd on a 15 GB T4)
     p.add_argument("--T", type=int, default=1024)
-    p.add_argument("--accum", type=int, default=32)   # 8*1024*32*2 GPUs = 524k tokens/step
+    p.add_argument("--accum", type=int, default=64)   # 4*1024*64*2 GPUs = 524k tokens/step
     p.add_argument("--lr", type=float, default=None)
     p.add_argument("--hours", type=float, default=11.5)  # Kaggle kills sessions at 12h
     p.add_argument("--save_every", type=int, default=100)
@@ -477,6 +478,6 @@ if __name__ == "__main__":
     a = parser().parse_args()
     if a.lr is None:
         a.lr = 3e-4 if a.mode == "sft" else 1e-3
-    if a.mode == "sft" and a.accum == 32:
-        a.accum = 8  # 8*8*2 = 128 conversations/step
+    if a.mode == "sft" and a.accum == 64:
+        a.accum = 16  # 4*16*2 = 128 conversations/step
     {"prep": prep, "pretrain": train, "sft": train, "chat": chat, "selftest": lambda _: selftest()}[a.mode](a)
