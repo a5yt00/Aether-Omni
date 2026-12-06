@@ -25,6 +25,7 @@ class AetherOmniConfig(PretrainedConfig):
         bos_token_id=1,
         eos_token_id=2,
         unk_token_id=3,
+        tie_word_embeddings=True,  # lm_head/mtp_head share tok_emb; without this, loaders "re-init" them and wipe it
         **kwargs,
     ):
         self.vocab_size = vocab_size
@@ -54,6 +55,7 @@ class AetherOmniConfig(PretrainedConfig):
             pad_token_id=pad_token_id,
             bos_token_id=bos_token_id,
             eos_token_id=eos_token_id,
+            tie_word_embeddings=tie_word_embeddings,
             **kwargs,
         )
 

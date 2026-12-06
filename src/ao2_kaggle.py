@@ -357,12 +357,24 @@ def train(a):
     return first, last
 
 
+def load_hf(folder):
+    """Load an exported hf/ folder. Not from_pretrained: transformers 5.x re-initializes this custom model's
+    weights after loading (chat produced gibberish). Build it ourselves, then load the file strictly."""
+    from safetensors.torch import load_file
+    model = AetherOmniForCausalLM(AetherOmniConfig.from_pretrained(folder))
+    missing, unexpected = model.load_state_dict(load_file(os.path.join(folder, "model.safetensors")), strict=False)
+    # lm_head/mtp_head share tok_emb's tensor, so the file stores it once under tok_emb
+    assert set(missing) <= {"lm_head.weight", "mtp_head.weight"} and not unexpected, (missing, unexpected)
+    assert model.lm_head.weight.data_ptr() == model.model.tok_emb.weight.data_ptr()
+    return model
+
+
 @torch.no_grad()
 def chat(a):
     dev = "cuda" if torch.cuda.is_available() else "cpu"
     tok = Tokenizer.from_file(tok_path(a))  # a folder -> <folder>/tokenizer.json
     if os.path.isdir(a.resume):  # downloaded hf/ export: config.json + model.safetensors (+ tokenizer.json)
-        model = AetherOmniForCausalLM.from_pretrained(a.resume)
+        model = load_hf(a.resume)
     else:
         model = build(tok)
         model.load_state_dict(torch.load(a.resume, map_location="cpu")["model"])
@@ -421,6 +433,10 @@ def selftest():
     shutil.copy(os.path.join(d, "tokenizer.json"), os.path.join(d, "hf"))
     out_txt = chat(parser().parse_args(["chat", "--resume", os.path.join(d, "hf"), "--prompt", "hi", "--max_new", "5"]))
     assert isinstance(out_txt, str)
+    from safetensors.torch import load_file  # every loaded tensor must equal the file (from_pretrained failed this)
+    sd, m = load_file(os.path.join(d, "hf", "model.safetensors")), load_hf(os.path.join(d, "hf"))
+    assert all(torch.equal(m.state_dict()[k], v) for k, v in sd.items())
+    del sd, m  # release the memory-mapped file: Windows won't let the next export overwrite it
     train(parser().parse_args(base + ["--steps", "70", "--resume", os.path.join(d, "ckpt.pt")]))
     assert torch.load(os.path.join(d, "ckpt.pt"))["step"] == 70
     # prep resume: stop after the first shard (hours=0), rerun, and get every doc exactly once across shards
