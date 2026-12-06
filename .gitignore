@@ -40,3 +40,8 @@ desktop.ini
 *.tmp
 *.bak
 *.log
+
+# Trained model weights (live on Hugging Face, never in git)
+models/
+*.safetensors
+*.pt

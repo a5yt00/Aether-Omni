@@ -360,16 +360,20 @@ def train(a):
 @torch.no_grad()
 def chat(a):
     dev = "cuda" if torch.cuda.is_available() else "cpu"
-    tok = Tokenizer.from_file(tok_path(a))
-    model = build(tok)
-    model.load_state_dict(torch.load(a.resume, map_location="cpu")["model"])
+    tok = Tokenizer.from_file(tok_path(a))  # a folder -> <folder>/tokenizer.json
+    if os.path.isdir(a.resume):  # downloaded hf/ export: config.json + model.safetensors (+ tokenizer.json)
+        model = AetherOmniForCausalLM.from_pretrained(a.resume)
+    else:
+        model = build(tok)
+        model.load_state_dict(torch.load(a.resume, map_location="cpu")["model"])
     model.to(dev).eval()
     im_end, msgs = tok.token_to_id("<|im_end|>"), []
+    ctx = model.config.max_seq_len
     # ponytail: no KV cache, full recompute per token; fine for chat-length replies, add a cache if slow.
-    while (q := input("you> ").strip()) not in ("", "exit"):
+    while (q := (a.prompt or input("you> ")).strip()) not in ("", "exit"):
         msgs.append({"role": "user", "content": q})
         ids = encode_chat(tok, msgs, 10 ** 9)[0] + tok.encode("<|im_start|>assistant\n").ids
-        x = torch.tensor([ids[-(MODEL["max_seq_len"] - a.max_new):]], device=dev)
+        x = torch.tensor([ids[-(ctx - a.max_new):]], device=dev)
         start = x.shape[1]
         for _ in range(a.max_new):
             with torch.autocast(dev, dtype=torch.float16, enabled=dev == "cuda"):
@@ -380,7 +384,9 @@ def chat(a):
                 break
             x = torch.cat([x, nxt[None]], 1)
         reply = tok.decode(x[0, start:].tolist())
-        print("aether>", reply)
+        print("aether>", reply, flush=True)
+        if a.prompt:  # one-shot mode
+            return reply
         msgs.append({"role": "assistant", "content": reply})
 
 
@@ -411,6 +417,10 @@ def selftest():
     saved = json.load(open(os.path.join(d, "hf", "config.json")))
     assert saved["moe_top_k"] == 2 and saved.get("top_k") in (None, 50), saved
     assert AetherOmniConfig(top_k=3).moe_top_k == 3
+    # chat loads a downloaded hf/ folder (config + safetensors + tokenizer.json) and answers one --prompt
+    shutil.copy(os.path.join(d, "tokenizer.json"), os.path.join(d, "hf"))
+    out_txt = chat(parser().parse_args(["chat", "--resume", os.path.join(d, "hf"), "--prompt", "hi", "--max_new", "5"]))
+    assert isinstance(out_txt, str)
     train(parser().parse_args(base + ["--steps", "70", "--resume", os.path.join(d, "ckpt.pt")]))
     assert torch.load(os.path.join(d, "ckpt.pt"))["step"] == 70
     # prep resume: stop after the first shard (hours=0), rerun, and get every doc exactly once across shards
@@ -476,10 +486,12 @@ def parser():
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--temp", type=float, default=0.7)
     p.add_argument("--max_new", type=int, default=300)
+    p.add_argument("--prompt", default=None)  # chat: answer this once and exit (no interactive input)
     return p
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # Windows consoles default to cp1252
     a = parser().parse_args()
     if a.lr is None:
         a.lr = 3e-4 if a.mode == "sft" else 1e-3
