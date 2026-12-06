@@ -29,12 +29,17 @@ class RotaryEmbedding(nn.Module):
         super().__init__()
         inv_freq = 1.0 / (theta ** (torch.arange(0, dim, 2).float() / dim))
         self.register_buffer("inv_freq", inv_freq, persistent=False)
+        self.max_len = max_len
+        self._table = None  # (device, cos, sin) for max_len positions, built once
 
     def forward(self, seq_len: int, device):
-        t = torch.arange(seq_len, device=device, dtype=self.inv_freq.dtype)
-        freq = torch.outer(t, self.inv_freq)
-        emb = torch.cat([freq, freq], dim=-1)
-        return emb.cos().unsqueeze(0).unsqueeze(0), emb.sin().unsqueeze(0).unsqueeze(0)
+        # decoding asks for these every layer every token: build once, then slice.
+        # Always fp32: positions > 256 are not exact in bf16, which would scramble RoPE.
+        if self._table is None or self._table[0] != device or self._table[1].shape[2] < seq_len:
+            t = torch.arange(max(seq_len, self.max_len), device=device, dtype=torch.float32)
+            emb = torch.cat([torch.outer(t, self.inv_freq.float().to(device))] * 2, dim=-1)
+            self._table = (device, emb.cos()[None, None], emb.sin()[None, None])
+        return self._table[1][:, :, :seq_len], self._table[2][:, :, :seq_len]
 
 
 def _rotate_half(x):
@@ -68,8 +73,11 @@ class MultiHeadLatentAttention(nn.Module):
         self.rope = RotaryEmbedding(config.d_head, config.max_seq_len, config.rope_theta)
         self.scale = 1.0 / math.sqrt(config.d_head)
 
-    def forward(self, x: torch.Tensor, attention_mask: Optional[torch.Tensor] = None) -> torch.Tensor:
+    def forward(self, x: torch.Tensor, attention_mask: Optional[torch.Tensor] = None,
+                cache: Optional[dict] = None) -> torch.Tensor:
+        """cache: per-layer dict, filled in place (prefill), then extended one token per call (decode)."""
         B, T, _ = x.shape
+        past = cache["k"].shape[2] if cache else 0
         Q = self.W_Q(x).view(B, T, self.n_heads, self.d_head).transpose(1, 2)
 
         c_kv = self.W_DKV(x)
@@ -77,10 +85,22 @@ class MultiHeadLatentAttention(nn.Module):
         V = self.W_UV(c_kv).view(B, T, self.n_heads, self.d_head).transpose(1, 2)
 
         Q, K = self.q_norm(Q), self.k_norm(K)
-        cos, sin = self.rope(T, x.device)
-        Q, K = apply_rope(Q, K, cos[:T], sin[:T])
+        cos, sin = self.rope(past + T, x.device)
+        Q, K = apply_rope(Q, K, cos[:, :, past:], sin[:, :, past:])  # new tokens sit at positions past..past+T-1
 
-        if self.is_global and attention_mask is None:
+        if cache is not None:
+            # ponytail: caches post-RoPE K/V (fastest per step, ~50 MB at 1k tokens). Caching only MLA's latent
+            # c_kv is ~6x smaller but needs decoupled RoPE to avoid re-projecting every step; add for long contexts.
+            if past:
+                K, V = torch.cat([cache["k"], K], 2), torch.cat([cache["v"], V], 2)
+            cache["k"], cache["v"] = K, V
+
+        if past:  # decode: one new query attends to every kept key (causal by construction)
+            assert T == 1, "cached decoding takes one token per step"
+            if not self.is_global:  # sliding window: only the last `window` positions, as in training
+                K, V = K[:, :, -self.window:], V[:, :, -self.window:]
+            out = F.scaled_dot_product_attention(Q, K, V)
+        elif self.is_global and attention_mask is None:
             out = F.scaled_dot_product_attention(Q, K, V, is_causal=True)
         else:
             q = torch.arange(T, device=x.device)[:, None]
@@ -131,15 +151,23 @@ class NodeBoundMoE(nn.Module):
         topk_w, topk_i = torch.topk(probs, k=self.top_k, dim=-1)
         topk_w = topk_w / (topk_w.sum(dim=-1, keepdim=True) + 1e-9)
 
-        # Switch-style load balance loss (~1.0 when balanced); read by AetherOmniForCausalLM.
+        # Switch-style load balance loss (~1.0 when balanced); read by AetherOmniForCausalLM. Training only.
         n_e = probs.size(-1)
-        frac_routed = F.one_hot(topk_i, n_e).float().sum(-2).mean((0, 1)) / self.top_k
-        self.aux_loss = n_e * (frac_routed * probs.mean((0, 1))).sum()
+        if self.training:
+            frac_routed = F.one_hot(topk_i, n_e).float().sum(-2).mean((0, 1)) / self.top_k
+            self.aux_loss = n_e * (frac_routed * probs.mean((0, 1))).sum()
+        else:
+            self.aux_loss = probs.new_zeros(())
 
         flat_x = x.reshape(-1, D)
-        flat_out = torch.zeros_like(flat_x)
         flat_i = topk_i.reshape(-1, self.top_k)
         flat_w = topk_w.reshape(-1, self.top_k)
+
+        if flat_x.shape[0] == 1 and not self.training:  # decoding one token: run only its top-k experts
+            out = sum(w * self.experts[e](flat_x) for e, w in zip(flat_i[0].tolist(), flat_w[0]))
+            return shared_out + out.view(B, T, D)
+
+        flat_out = torch.zeros_like(flat_x)
 
         # No "skip empty expert" branch: every expert stays in the graph (DDP needs it) and no GPU sync.
         for ei, expert in enumerate(self.experts):
@@ -161,8 +189,9 @@ class AO2Block(nn.Module):
         self.ffn_norm = RMSNorm(config.d_model)
         self.moe = NodeBoundMoE(config)
 
-    def forward(self, x: torch.Tensor, attention_mask: Optional[torch.Tensor] = None) -> torch.Tensor:
-        x = x + self.attn(self.attn_norm(x), attention_mask=attention_mask)
+    def forward(self, x: torch.Tensor, attention_mask: Optional[torch.Tensor] = None,
+                cache: Optional[dict] = None) -> torch.Tensor:
+        x = x + self.attn(self.attn_norm(x), attention_mask=attention_mask, cache=cache)
         x = x + self.moe(self.ffn_norm(x))
         return x
 
@@ -208,6 +237,7 @@ class AetherOmniModel(AetherOmniPreTrainedModel):
         input_ids: torch.LongTensor = None,
         attention_mask: Optional[torch.Tensor] = None,
         inputs_embeds: Optional[torch.FloatTensor] = None,
+        past_key_values: Optional[list] = None,  # list of per-layer dicts (KV cache), filled in place
         **kwargs,
     ) -> torch.Tensor:
         if input_ids is not None and inputs_embeds is not None:
@@ -219,13 +249,14 @@ class AetherOmniModel(AetherOmniPreTrainedModel):
         else:
             raise ValueError("You must specify either input_ids or inputs_embeds")
 
-        for blk in self.blocks:
+        for i, blk in enumerate(self.blocks):
             if self.gradient_checkpointing and self.training:
                 hidden_states = torch.utils.checkpoint.checkpoint(
                     blk, hidden_states, attention_mask, use_reentrant=False
                 )
             else:
-                hidden_states = blk(hidden_states, attention_mask=attention_mask)
+                hidden_states = blk(hidden_states, attention_mask=attention_mask,
+                                    cache=None if past_key_values is None else past_key_values[i])
 
         return self.final_norm(hidden_states)
 
@@ -279,15 +310,17 @@ class AetherOmniForCausalLM(AetherOmniPreTrainedModel, GenerationMixin):
         output_attentions: Optional[bool] = None,
         output_hidden_states: Optional[bool] = None,
         return_dict: Optional[bool] = None,
+        past_key_values: Optional[list] = None,
         **kwargs,
     ) -> Union[Tuple, CausalLMOutputWithPast]:
-        
+
         return_dict = return_dict if return_dict is not None else self.config.use_return_dict
 
         hidden_states = self.model(
             input_ids=input_ids,
             attention_mask=attention_mask,
             inputs_embeds=inputs_embeds,
+            past_key_values=past_key_values,
             **kwargs,
         )
 
@@ -323,7 +356,7 @@ class AetherOmniForCausalLM(AetherOmniPreTrainedModel, GenerationMixin):
         return CausalLMOutputWithPast(
             loss=loss,
             logits=logits,
-            past_key_values=None,
+            past_key_values=past_key_values,
             hidden_states=None,
             attentions=None,
         )

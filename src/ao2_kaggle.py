@@ -387,10 +387,11 @@ def reply_to(model, tok, msgs, max_new, temp, dev):
     ids = encode_chat(tok, msgs, 10 ** 9)[0] + tok.encode("<|im_start|>assistant\n").ids
     x = torch.tensor([ids[-(ctx - max_new):]], device=dev)
     start = x.shape[1]
-    # ponytail: no KV cache, full recompute per token; fine for chat-length replies, add a cache if slow.
+    cache = [dict() for _ in range(model.config.n_layers)]  # KV cache: prompt once, then one token per step
+    step_in = x
+    torch.backends.cuda.matmul.allow_tf32 = True  # fp32 weights + TF32 math: no per-step weight casts
     for _ in range(max_new):
-        with torch.autocast(dev, dtype=torch.float16, enabled=dev == "cuda"):
-            logits = model(input_ids=x).logits[0, -1].float()
+        logits = model(input_ids=step_in, past_key_values=cache).logits[0, -1].float()
         if temp <= 0:
             nxt = logits.argmax().view(1)
         else:
@@ -400,6 +401,7 @@ def reply_to(model, tok, msgs, max_new, temp, dev):
         if nxt.item() == im_end:
             break
         x = torch.cat([x, nxt[None]], 1)
+        step_in = nxt[None]  # (1, 1): only the new token goes through the model
     return tok.decode(x[0, start:].tolist())
 
 
@@ -505,12 +507,22 @@ def selftest():
     from safetensors.torch import load_file  # every loaded tensor must equal the file (from_pretrained failed this)
     sd, m = load_file(os.path.join(d, "hf", "model.safetensors")), load_hf(os.path.join(d, "hf"))
     assert all(torch.equal(m.state_dict()[k], v) for k, v in sd.items())
+    # KV cache: prefill 10 tokens then decode 20 one at a time == one full forward over all 30, past the
+    # sliding window (8), with local (0-2) and global (3) layers and the single-token MoE path
+    m.eval()
+    with torch.no_grad():
+        seq = torch.randint(6, m.config.vocab_size, (1, 30), generator=torch.Generator().manual_seed(0))
+        full = m(input_ids=seq).logits[0]
+        cache = [dict() for _ in range(m.config.n_layers)]
+        inc = [m(input_ids=seq[:, :10], past_key_values=cache).logits[0]]
+        inc += [m(input_ids=seq[:, t:t + 1], past_key_values=cache).logits[0] for t in range(10, 30)]
+        assert torch.allclose(full, torch.cat(inc), atol=1e-4), (full - torch.cat(inc)).abs().max()
     del sd, m  # release the memory-mapped file: Windows won't let the next export overwrite it
     rep = evaluate(parser().parse_args(["eval", "--resume", os.path.join(d, "hf"), "--max_new", "3", "--temp", "0",
                                         "--out", os.path.join(d, "eval")]))
     assert len(rep["results"]) == len(EVAL) and os.path.exists(os.path.join(d, "eval", "baseline_hf.md"))
     train(parser().parse_args(base + ["--steps", "70", "--resume", os.path.join(d, "ckpt.pt")]))
-    assert torch.load(os.path.join(d, "ckpt.pt"))["step"] == 70
+    assert torch.load(os.path.join(d, "ckpt.pt"), map_location="cpu")["step"] == 70
     # prep resume: stop after the first shard (hours=0), rerun, and get every doc exactly once across shards
     from datasets import Dataset
     MODEL["vocab_size"] = tok.get_vocab_size()
