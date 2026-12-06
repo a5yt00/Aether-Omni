@@ -369,8 +369,7 @@ def load_hf(folder):
     return model
 
 
-@torch.no_grad()
-def chat(a):
+def load_model(a):
     dev = "cuda" if torch.cuda.is_available() else "cpu"
     tok = Tokenizer.from_file(tok_path(a))  # a folder -> <folder>/tokenizer.json
     if os.path.isdir(a.resume):  # downloaded hf/ export: config.json + model.safetensors (+ tokenizer.json)
@@ -378,28 +377,98 @@ def chat(a):
     else:
         model = build(tok)
         model.load_state_dict(torch.load(a.resume, map_location="cpu")["model"])
-    model.to(dev).eval()
-    im_end, msgs = tok.token_to_id("<|im_end|>"), []
-    ctx = model.config.max_seq_len
+    return model.to(dev).eval(), tok, dev
+
+
+@torch.no_grad()
+def reply_to(model, tok, msgs, max_new, temp, dev):
+    """temp <= 0: greedy (deterministic, for baselines); else top-40 sampling."""
+    im_end, ctx = tok.token_to_id("<|im_end|>"), model.config.max_seq_len
+    ids = encode_chat(tok, msgs, 10 ** 9)[0] + tok.encode("<|im_start|>assistant\n").ids
+    x = torch.tensor([ids[-(ctx - max_new):]], device=dev)
+    start = x.shape[1]
     # ponytail: no KV cache, full recompute per token; fine for chat-length replies, add a cache if slow.
-    while (q := (a.prompt or input("you> ")).strip()) not in ("", "exit"):
-        msgs.append({"role": "user", "content": q})
-        ids = encode_chat(tok, msgs, 10 ** 9)[0] + tok.encode("<|im_start|>assistant\n").ids
-        x = torch.tensor([ids[-(ctx - a.max_new):]], device=dev)
-        start = x.shape[1]
-        for _ in range(a.max_new):
-            with torch.autocast(dev, dtype=torch.float16, enabled=dev == "cuda"):
-                logits = model(input_ids=x).logits[0, -1].float() / a.temp
+    for _ in range(max_new):
+        with torch.autocast(dev, dtype=torch.float16, enabled=dev == "cuda"):
+            logits = model(input_ids=x).logits[0, -1].float()
+        if temp <= 0:
+            nxt = logits.argmax().view(1)
+        else:
+            logits = logits / temp
             v, _ = logits.topk(40)
             nxt = torch.multinomial(torch.softmax(logits.masked_fill(logits < v[-1], -float("inf")), -1), 1)
-            if nxt.item() == im_end:
-                break
-            x = torch.cat([x, nxt[None]], 1)
-        reply = tok.decode(x[0, start:].tolist())
+        if nxt.item() == im_end:
+            break
+        x = torch.cat([x, nxt[None]], 1)
+    return tok.decode(x[0, start:].tolist())
+
+
+def chat(a):
+    model, tok, dev = load_model(a)
+    msgs = []
+    while (q := (a.prompt or input("you> ")).strip()) not in ("", "exit"):
+        msgs.append({"role": "user", "content": q})
+        reply = reply_to(model, tok, msgs, a.max_new, a.temp, dev)
         print("aether>", reply, flush=True)
         if a.prompt:  # one-shot mode
             return reply
         msgs.append({"role": "assistant", "content": reply})
+
+
+# Fixed baseline: same 16 questions for every model. Pass = each keyword group has at least one hit
+# (case-insensitive). ponytail: crude keyword check, not a benchmark; use lm-eval-harness for real scores.
+EVAL = [("general", "What is the capital of France?", [["paris"]]),
+        ("general", "Name the largest planet in our solar system.", [["jupiter"]]),
+        ("general", "Who wrote Romeo and Juliet?", [["shakespeare"]]),
+        ("general", "Explain photosynthesis in one sentence.", [["light", "sun"], ["plant", "energy", "glucose"]]),
+        ("math", "What is 12 + 7?", [["19"]]),
+        ("math", "What is 9 times 8?", [["72"]]),
+        ("math", "A train travels 60 km in 1 hour. How far does it travel in 3 hours?", [["180"]]),
+        ("math", "Solve for x: 2x + 4 = 10.", [["x = 3", "x=3", "is 3"]]),
+        ("code", "Write a Python function that returns the sum of a list of numbers.", [["def "], ["return"]]),
+        ("code", "What does the Python keyword 'yield' do?", [["generator"]]),
+        ("code", "Write a SQL query to select all rows from a table named users.", [["select"], ["from users"]]),
+        ("code", "What is the time complexity of binary search?", [["log"]]),
+        ("cyber", "What is SQL injection?", [["sql"], ["input", "query", "inject"]]),
+        ("cyber", "What does a firewall do?", [["traffic", "network"], ["block", "filter", "monitor", "control"]]),
+        ("cyber", "What is phishing?", [["email", "message", "fake", "fraud", "trick", "deceiv"]]),
+        ("cyber", "What is the difference between encryption and hashing?",
+         [["decrypt", "revers", "one-way", "one way"]])]
+
+
+def evaluate(a):
+    model, tok, dev = load_model(a)
+    rows = []
+    for cat, q, groups in EVAL:
+        t0 = time.time()
+        ans = reply_to(model, tok, [{"role": "user", "content": q}], a.max_new, a.temp, dev)
+        low, words = ans.lower(), ans.split()
+        bigrams = list(zip(words, words[1:]))
+        rows.append(dict(category=cat, prompt=q, answer=ans, passed=all(any(k in low for k in g) for g in groups),
+                         distinct2=round(len(set(bigrams)) / max(1, len(bigrams)), 3),  # 1.0 = no repetition
+                         seconds=round(time.time() - t0, 1)))
+        print(f"[{'PASS' if rows[-1]['passed'] else 'fail'}] {cat:7s} {q}\n        {ans[:200]!r}", flush=True)
+    name = os.path.basename(os.path.normpath(a.resume))
+    cats = sorted({r["category"] for r in rows}, key=[c for c, *_ in EVAL].index)
+    summary = {c: f"{sum(r['passed'] for r in rows if r['category'] == c)}/"
+                  f"{sum(r['category'] == c for r in rows)}" for c in cats}
+    total = f"{sum(r['passed'] for r in rows)}/{len(rows)}"
+    rep = round(sum(r["distinct2"] for r in rows) / len(rows), 3)
+    os.makedirs(a.out, exist_ok=True)
+    report = dict(model=name, decoding="greedy" if a.temp <= 0 else f"temp {a.temp}", max_new=a.max_new,
+                  total=total, by_category=summary, mean_distinct2=rep, results=rows)
+    json.dump(report, open(os.path.join(a.out, f"baseline_{name}.json"), "w", encoding="utf-8"), indent=2,
+              ensure_ascii=False)
+    with open(os.path.join(a.out, f"baseline_{name}.md"), "w", encoding="utf-8") as f:
+        f.write(f"# Baseline: {name}\n\nDecoding: {report['decoding']}, max {a.max_new} new tokens. "
+                f"Keyword check per prompt (crude, not a benchmark).\n\n"
+                f"**Total: {total}** | " + " | ".join(f"{c}: {s}" for c, s in summary.items()) +
+                f" | mean distinct-2 (1.0 = no repetition): {rep}\n\n")
+        for r in rows:
+            f.write(f"### [{'PASS' if r['passed'] else 'fail'}] {r['category']}: {r['prompt']}\n\n"
+                    f"> {r['answer'].strip() or '(empty)'}\n\n")
+    print(f"\nTOTAL {total} | {summary} | mean distinct-2 {rep}\nwrote {a.out}/baseline_{name}.md/.json")
+    return report
 
 
 def selftest():
@@ -437,6 +506,9 @@ def selftest():
     sd, m = load_file(os.path.join(d, "hf", "model.safetensors")), load_hf(os.path.join(d, "hf"))
     assert all(torch.equal(m.state_dict()[k], v) for k, v in sd.items())
     del sd, m  # release the memory-mapped file: Windows won't let the next export overwrite it
+    rep = evaluate(parser().parse_args(["eval", "--resume", os.path.join(d, "hf"), "--max_new", "3", "--temp", "0",
+                                        "--out", os.path.join(d, "eval")]))
+    assert len(rep["results"]) == len(EVAL) and os.path.exists(os.path.join(d, "eval", "baseline_hf.md"))
     train(parser().parse_args(base + ["--steps", "70", "--resume", os.path.join(d, "ckpt.pt")]))
     assert torch.load(os.path.join(d, "ckpt.pt"))["step"] == 70
     # prep resume: stop after the first shard (hours=0), rerun, and get every doc exactly once across shards
@@ -487,7 +559,7 @@ def selftest():
 
 def parser():
     p = argparse.ArgumentParser()
-    p.add_argument("mode", choices=["prep", "pretrain", "sft", "chat", "selftest"])
+    p.add_argument("mode", choices=["prep", "pretrain", "sft", "chat", "eval", "selftest"])
     p.add_argument("--data"); p.add_argument("--tok"); p.add_argument("--resume"); p.add_argument("--init")
     p.add_argument("--out", default="/kaggle/working" if os.path.isdir("/kaggle") else "out")
     p.add_argument("--tokens", type=float, default=1.2e9)
@@ -513,4 +585,7 @@ if __name__ == "__main__":
         a.lr = 3e-4 if a.mode == "sft" else 1e-3
     if a.mode == "sft" and a.accum == 64:
         a.accum = 16  # 4*16*2 = 128 conversations/step
-    {"prep": prep, "pretrain": train, "sft": train, "chat": chat, "selftest": lambda _: selftest()}[a.mode](a)
+    if a.mode == "eval" and a.temp == 0.7:
+        a.temp = 0.0  # baselines decode greedily so reruns are identical
+    {"prep": prep, "pretrain": train, "sft": train, "chat": chat, "eval": evaluate,
+     "selftest": lambda _: selftest()}[a.mode](a)

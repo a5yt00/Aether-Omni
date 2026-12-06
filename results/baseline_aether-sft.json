@@ -1,0 +1,143 @@
+{
+  "model": "aether-sft",
+  "decoding": "greedy",
+  "max_new": 150,
+  "total": "10/16",
+  "by_category": {
+    "general": "3/4",
+    "math": "1/4",
+    "code": "3/4",
+    "cyber": "3/4"
+  },
+  "mean_distinct2": 0.8,
+  "results": [
+    {
+      "category": "general",
+      "prompt": "What is the capital of France?",
+      "answer": "The capital of France is Paris. Paris is a city known for its historical landmarks and cultural institutions, such as the Eiffel Tower, the Louvre Museum, and Notre-Dame Cathedral. Paris is also famous for its cuisine, fashion, and architecture, as well as its cultural institutions, such as the Eiffel Tower, the Louvre Museum, and Notre-Dame Cathedral.",
+      "passed": true,
+      "distinct2": 0.745,
+      "seconds": 19.7
+    },
+    {
+      "category": "general",
+      "prompt": "Name the largest planet in our solar system.",
+      "answer": "The largest planet in our solar system is Jupiter.",
+      "passed": true,
+      "distinct2": 1.0,
+      "seconds": 2.0
+    },
+    {
+      "category": "general",
+      "prompt": "Who wrote Romeo and Juliet?",
+      "answer": "Juliet wrote Romeo and Juliet.",
+      "passed": false,
+      "distinct2": 1.0,
+      "seconds": 1.5
+    },
+    {
+      "category": "general",
+      "prompt": "Explain photosynthesis in one sentence.",
+      "answer": "Photosynthesis is a process used by plants, algae, and some bacteria to convert light energy into chemical energy. This process occurs in the leaves of plants, where sunlight is absorbed by chlorophyll and other pigments. The light energy is used to split water molecules into oxygen and hydrogen, which are then used to convert carbon dioxide and water into glucose and oxygen.",
+      "passed": true,
+      "distinct2": 0.951,
+      "seconds": 13.7
+    },
+    {
+      "category": "math",
+      "prompt": "What is 12 + 7?",
+      "answer": "To find the sum of 12 and 7, we simply add them together: 12 + 7 = 21.",
+      "passed": false,
+      "distinct2": 1.0,
+      "seconds": 3.2
+    },
+    {
+      "category": "math",
+      "prompt": "What is 9 times 8?",
+      "answer": "To find the value of 9 times 8, we need to multiply the numbers together.\n\n9 times 8 is:\n\\[ 9 \\times 8 = 72 \\]\n\nSo, the value of 9 times 8 is:\n\\[ \\boxed{72} \\]",
+      "passed": true,
+      "distinct2": 0.778,
+      "seconds": 12.1
+    },
+    {
+      "category": "math",
+      "prompt": "A train travels 60 km in 1 hour. How far does it travel in 3 hours?",
+      "answer": "To find the total distance traveled in 3 hours, we need to calculate the distance traveled in each hour and then add them up.\n\nThe train travels 60 km in 1 hour. So, in 1 hour, it travels 60 km / 1 hour = 30 km.\n\nThe train travels 60 km in 3 hours. So, in 3 hours, it travels 60 km / 3 hours = 20 km.\n\nTherefore, the total distance traveled in 3 hours is 30 km + 20 km = 50 km.\n\nThe answer is \\boxed{50}.",
+      "passed": false,
+      "distinct2": 0.716,
+      "seconds": 47.1
+    },
+    {
+      "category": "math",
+      "prompt": "Solve for x: 2x + 4 = 10.",
+      "answer": "To solve for x, we need to isolate x on one side of the equation.\n\nFirst, subtract 4 from both sides of the equation:\n\\[ 2x + 4 - 4 = 10 - 4 \\Rightarrow 2x = 8 \\]\n\nNext, divide both sides of the equation by 2 to solve for x:\n\\[ 2x : 2 = 8 : 2 \\Rightarrow x = 8 \\]\n\nSo, the solution is x = 8.\n\nThe answer is:\n\\[ \\boxed{8} \\]",
+      "passed": false,
+      "distinct2": 0.844,
+      "seconds": 25.8
+    },
+    {
+      "category": "code",
+      "prompt": "Write a Python function that returns the sum of a list of numbers.",
+      "answer": "Here's a Python function that calculates the sum of a list of numbers:\n\n```python\ndef sum_list(numbers):\n    return sum(numbers)\n```\n\nThis function uses a generator expression to iterate over the list of numbers and sum up the numbers. The `sum` function is used to calculate the sum of the numbers in the list.",
+      "passed": true,
+      "distinct2": 0.941,
+      "seconds": 14.7
+    },
+    {
+      "category": "code",
+      "prompt": "What does the Python keyword 'yield' do?",
+      "answer": "The `yield` keyword in Python is a keyword that serves as a placeholder for a variable or a variable that is being used to perform a particular action. It is used to indicate that the variable or variable is being used to perform a particular action.\n\nHere's an example:\n\n```python\nx = 5\ny = 3\n\nyield(x, y)\n```\n\nIn this example, `x` is the variable you want to use for the `yield` keyword, and `y` is the variable you want to use for the `yield` keyword. The `yield` keyword is used to indicate that the variable or variable is being used to perform the action.\n\nYou can also use `",
+      "passed": false,
+      "distinct2": 0.682,
+      "seconds": 34.2
+    },
+    {
+      "category": "code",
+      "prompt": "Write a SQL query to select all rows from a table named users.",
+      "answer": "```sql\nSELECT *\nFROM users\nWHERE id = 'user';\n```\n\nThis query selects all rows from the `users` table named `users` using the `SELECT *` statement. The `WHERE` clause is used to filter the rows based on the `id` column.",
+      "passed": true,
+      "distinct2": 1.0,
+      "seconds": 12.7
+    },
+    {
+      "category": "code",
+      "prompt": "What is the time complexity of binary search?",
+      "answer": "The time complexity of binary search is O(log n), where n is the number of elements in the binary search space. This is because binary search is binary search in logarithmic time, meaning it takes O(log n) time to find the target element.\n\nThe time complexity of binary search is O(log n), because binary search is binary search in logarithmic time. This is because binary search is binary search in logarithmic time, meaning it takes O(log n) time to find the target element.\n\nIn general, the time complexity of binary search is O(log n), because binary search is binary search in logarithmic time.",
+      "passed": true,
+      "distinct2": 0.451,
+      "seconds": 27.7
+    },
+    {
+      "category": "cyber",
+      "prompt": "What is SQL injection?",
+      "answer": "SQL injection is a type of malicious code that attacks the database of a user's data, typically through a malicious SQL query. The goal of SQL injection is to manipulate the user's data, making it more difficult for them to access and manipulate the data.\n\nSQL injection attacks typically involve the use of SQL injection vulnerabilities, which can be exploited by malicious actors to manipulate the user's data. The attacker may use SQL injection to manipulate the user's data, such as modifying the user's password or modifying the user's data.\n\nSQL injection attacks can be intentional, such as malicious code, malicious code, or malicious code, and can be used to manipulate the user's data, making it more difficult for them to access and manipulate the data",
+      "passed": true,
+      "distinct2": 0.664,
+      "seconds": 32.2
+    },
+    {
+      "category": "cyber",
+      "prompt": "What does a firewall do?",
+      "answer": "A firewall is a type of firewall that acts as a barrier between your network and external threats, such as hackers, hackers, and other malicious actors. It acts as a barrier between your network and external threats, filtering out malicious traffic and blocking malicious traffic.\n\nA firewall works by filtering out malicious traffic based on predetermined rules, such as IP addresses, IP addresses, and IP addresses, and blocking malicious traffic based on predetermined rules. This helps prevent unauthorized access to your network and ensures that only authorized personnel can access your data.\n\nA firewall is typically used in conjunction with other security measures, such as encryption, intrusion detection, and regular security audits, to protect your network and prevent unauthorized access.",
+      "passed": true,
+      "distinct2": 0.739,
+      "seconds": 32.2
+    },
+    {
+      "category": "cyber",
+      "prompt": "What is phishing?",
+      "answer": "Phishing is a type of cyber attack where an attacker uses social engineering tactics to trick the user into revealing sensitive information, such as passwords, credit card details, or social security numbers. This type of attack is often used to trick the user into revealing sensitive information, such as passwords, credit card details, or social security numbers.\n\nPhishing attacks typically involve a user's attempt to trick the user into revealing sensitive information, such as passwords, credit card details, or social security numbers. The attacker may use various techniques to trick the user into revealing sensitive information, such as:\n\n1. Using a fake login page to trick the user into revealing sensitive information\n2. Using a fake login page to trick the user into revealing sensitive information",
+      "passed": true,
+      "distinct2": 0.512,
+      "seconds": 33.4
+    },
+    {
+      "category": "cyber",
+      "prompt": "What is the difference between encryption and hashing?",
+      "answer": "The main difference between encryption and hashing is the way they are used to protect data. Encryption is the process of converting data into a form that is not easily readable, such as a password or a message, to prevent unauthorized access. It is a process that involves using a cryptographic hash to create a secure, unique identifier for the data.\n\nThe main difference between encryption and hashing is that encryption is a more secure method of data transmission, whereas hashing is a more secure method of data transmission. This means that the data is not easily readable, and the data is not easily tampered with.\n\nIn general, encryption is used for encryption, while hashing is used for hashing. However, both methods are used",
+      "passed": false,
+      "distinct2": 0.772,
+      "seconds": 35.3
+    }
+  ]
+}
