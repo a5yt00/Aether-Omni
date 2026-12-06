@@ -115,7 +115,7 @@ class SwiGLUExpert(nn.Module):
 class NodeBoundMoE(nn.Module):
     def __init__(self, config: AetherOmniConfig):
         super().__init__()
-        self.top_k = config.top_k
+        self.top_k = config.moe_top_k
         self.shared = SwiGLUExpert(config.d_model, config.d_ffn)
         self.experts = nn.ModuleList([
             SwiGLUExpert(config.d_model, config.d_ffn) for _ in range(config.n_routed_experts)
@@ -249,10 +249,6 @@ class AetherOmniForCausalLM(AetherOmniPreTrainedModel, GenerationMixin):
         self.tie_weights()
 
         self.post_init()
-        # config.top_k is the MoE router's top-k; HF would otherwise read it as a sampling top_k.
-        if getattr(self, "generation_config", None) is not None:
-            from transformers import GenerationConfig
-            self.generation_config.top_k = GenerationConfig().top_k
 
     def tie_weights(self, *args, **kwargs):
         self.lm_head.weight = self.model.tok_emb.weight

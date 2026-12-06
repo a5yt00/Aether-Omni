@@ -123,7 +123,8 @@ def evaluate_generation(model, prompts, tokenizer, device, is_code=False, max_ne
     
     # Enable router tracking hook
     n_experts = cfg.n_routed_experts if hasattr(cfg, "n_routed_experts") else cfg["n_routed_experts"]
-    top_k = cfg.top_k if hasattr(cfg, "top_k") else cfg["top_k"]
+    top_k = (cfg.moe_top_k if hasattr(cfg, "moe_top_k")  # AetherOmniConfig
+             else cfg.top_k if hasattr(cfg, "top_k") else cfg["top_k"])
     trackers = []
     for i, blk in enumerate(model.blocks):
         tracker = RouterTracker(i, n_experts, top_k)

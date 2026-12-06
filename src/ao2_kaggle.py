@@ -27,7 +27,7 @@ from modeling_aether_omni import AetherOmniConfig, AetherOmniForCausalLM  # noqa
 SPECIALS = ["<pad>", "<bos>", "<eos>", "<unk>", "<|im_start|>", "<|im_end|>"]  # ids 0..5, matches config
 # ~400M total / ~170M active params: sized for ~1.2B tokens in ~25 GPU-hours on 2x T4.
 MODEL = dict(vocab_size=32768, d_model=768, n_heads=12, d_head=64, d_latent_kv=256, n_layers=16,
-             n_routed_experts=8, top_k=2, d_ffn=1024, max_seq_len=1024, sparse_window=256)
+             n_routed_experts=8, moe_top_k=2, d_ffn=1024, max_seq_len=1024, sparse_window=256)
 
 
 def new_tokenizer():
@@ -406,6 +406,11 @@ def selftest():
     base = ["pretrain", "--data", data, "--bs", "4", "--T", "64", "--accum", "1", "--lr", "3e-3", "--out", d]
     first, last = train(parser().parse_args(base + ["--steps", "60"]))
     assert last < first / 2, (first, last)
+    # HF export: MoE top-k must not be saved as "top_k" (newer transformers refuse it as a sampling flag),
+    # and old configs/checkpoints that say top_k must still load
+    saved = json.load(open(os.path.join(d, "hf", "config.json")))
+    assert saved["moe_top_k"] == 2 and saved.get("top_k") in (None, 50), saved
+    assert AetherOmniConfig(top_k=3).moe_top_k == 3
     train(parser().parse_args(base + ["--steps", "70", "--resume", os.path.join(d, "ckpt.pt")]))
     assert torch.load(os.path.join(d, "ckpt.pt"))["step"] == 70
     # prep resume: stop after the first shard (hours=0), rerun, and get every doc exactly once across shards

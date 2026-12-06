@@ -13,7 +13,7 @@ class AetherOmniConfig(PretrainedConfig):
         d_latent_kv=16,
         n_layers=4,
         n_routed_experts=4,
-        top_k=2,
+        moe_top_k=2,
         d_ffn=128,
         max_seq_len=256,
         sparse_window=64,
@@ -34,7 +34,9 @@ class AetherOmniConfig(PretrainedConfig):
         self.d_latent_kv = d_latent_kv
         self.n_layers = n_layers
         self.n_routed_experts = n_routed_experts
-        self.top_k = top_k
+        # Experts per token. Not "top_k": transformers treats that name as a sampling setting and
+        # refuses to save a config that carries one. Old configs/checkpoints saying top_k still load.
+        self.moe_top_k = kwargs.pop("top_k", moe_top_k)
         self.d_ffn = d_ffn
         self.max_seq_len = max_seq_len
         self.sparse_window = sparse_window

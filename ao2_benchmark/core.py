@@ -25,7 +25,8 @@ class AO2BenchmarkRunner:
         # Get config
         self.cfg = model.config if hasattr(model, "config") else model.cfg
         self.n_routed_experts = self.cfg.n_routed_experts if hasattr(self.cfg, "n_routed_experts") else self.cfg["n_routed_experts"]
-        self.top_k = self.cfg.top_k if hasattr(self.cfg, "top_k") else self.cfg["top_k"]
+        self.top_k = (self.cfg.moe_top_k if hasattr(self.cfg, "moe_top_k")  # AetherOmniConfig
+                      else self.cfg.top_k if hasattr(self.cfg, "top_k") else self.cfg["top_k"])
         
     def run_all(self):
         print("\n=== Running Perplexity Benchmarks ===")
