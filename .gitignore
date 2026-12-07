@@ -45,3 +45,4 @@ desktop.ini
 models/
 *.safetensors
 *.pt
+tools/
