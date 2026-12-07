@@ -9,7 +9,9 @@ No llama.cpp changes: Aether maps onto llama.cpp's built-in `exaone-moe` archite
     training window); beyond that the 4 global layers also see only `--window` tokens.
   - the MTP head is not exported (llama.cpp does plain next-token decoding).
 
-usage: python src/export_gguf.py models/aether-sft            -> models/aether-sft/aether-f16.gguf
+usage: python src/export_gguf.py models/aether-sft --dtype f32 --out models/aether-sft/aether2-394m-sft-f32.gguf
+naming: aether2-<params>-<stage>-<precision>.gguf; Ollama tags aether2:<params>-<precision>, aether2 = f32
+quantize: tools/llama.cpp/llama-quantize.exe <f16.gguf> aether2-394m-sft-q8_0.gguf Q8_0
 """
 import argparse, json, os, sys
 import numpy as np
@@ -33,6 +35,8 @@ def export(folder, out=None, window=None, dtype="f16"):
 
     w = gguf.GGUFWriter(out, ARCH)
     w.add_name("Aether-Omni-2")
+    # label the precision so tools (Ollama, llama.cpp) show F32/F16 instead of "unknown"
+    w.add_file_type(gguf.LlamaFileType.MOSTLY_F16 if dtype == "f16" else gguf.LlamaFileType.ALL_F32)
     w.add_context_length(c.max_seq_len)
     w.add_embedding_length(c.d_model)
     w.add_block_count(c.n_layers)
