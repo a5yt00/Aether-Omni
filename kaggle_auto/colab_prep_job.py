@@ -72,7 +72,11 @@ def main():
         "--prune_uploaded",
     ]
     print(" ".join(cmd), flush=True)
-    rc = subprocess.call(cmd)
+    # Child stdout bypasses the Jupyter kernel's capture; relay it so `colab run` logs show progress.
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+    for line in p.stdout:
+        print(line, end="", flush=True)
+    rc = p.wait()
     if rc != 0:
         raise SystemExit(rc)
 
