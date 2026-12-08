@@ -1,0 +1,1236 @@
+{
+  "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "aether_diagnostics": {
+    "total_params": 393931520,
+    "active_params": 167439104,
+    "moe_mean_entropy_bits": 2.961,
+    "moe_max_entropy_bits": 3.0,
+    "moe_min_expert_share": 0.0578,
+    "moe_layer_entropies": [
+      2.942,
+      2.964,
+      2.972,
+      2.978,
+      2.96,
+      2.926,
+      2.969,
+      2.987,
+      2.963,
+      2.972,
+      2.956,
+      2.936,
+      2.964,
+      2.959,
+      2.985,
+      2.945
+    ],
+    "t1_ppl": 9.93,
+    "t2_ppl": 24.05,
+    "t1_top1_acc": 0.5916,
+    "t2_top1_acc": 0.4766,
+    "mtp_lm_agreement": 0.6133,
+    "kv_cache_max_diff_300tok": 2.1e-05,
+    "mha_kv_bytes_per_tok": 49152,
+    "mla_latent_bytes_per_tok": 8192,
+    "mla_kv_savings_pct": 83.3,
+    "runtime_cached_kv_bytes_per_tok": 49152
+  },
+  "models": [
+    {
+      "name": "Aether-Omni-2 394M (PyTorch)",
+      "short": "Aether-2 394M",
+      "total_params_m": 393.9,
+      "active_params_m": 167.4,
+      "scores": {
+        "coding": "8/12",
+        "coding_pct": 66.7,
+        "math": "3/10",
+        "math_pct": 30.0,
+        "general": "3/8",
+        "general_pct": 37.5,
+        "cyber": "0/8",
+        "cyber_pct": 0.0,
+        "instruction": "0/6",
+        "instruction_pct": 0.0,
+        "overall": "14/44",
+        "overall_pct": 31.8
+      },
+      "bpb": 0.659,
+      "mean_distinct2": 0.829,
+      "decode_tok_per_sec": 36.2,
+      "ttft_128tok_ms": 117.83,
+      "peak_vram_mb": 1583.3,
+      "details": {
+        "coding": [
+          {
+            "id": "code_add",
+            "passed": true,
+            "error": null,
+            "answer": "Here's how you could do it:\n\n```python\ndef add(a, b):\n    return a + b\n```\n\nThis function uses the built-in `+` operator to add `a` and `b` together, and then returns the result."
+          },
+          {
+            "id": "code_palindrome",
+            "passed": true,
+            "error": null,
+            "answer": "Here's how you could implement the `is_palindrome` function:\n\n```python\ndef is_palindrome(s):\n    s = ''.join(c for c in s if c.isalnum()).lower()\n    return s == s[::-1]\n```\n\nThis function uses a generator expression to filter out non-alphanumeric characters from the string and convert it to lowercase. It then checks if the resulting string is equal to its reverse (`s[::-1]`). If they are equal, the function returns `True`, indicating that the string is a palindrome. Otherwise, it returns `False`."
+          },
+          {
+            "id": "code_reverse_list",
+            "passed": false,
+            "error": "AssertionError: ",
+            "answer": "Here's how you could do it:\n\n```python\ndef reverse_list(lst):\n    return lst[::-1]\n```\n\nThis function uses Python's slice notation to create a new list that is the reverse of the original list. The `[::-1]` slice means \"start at the end of the list and end at position 0, move with the step -1\"."
+          },
+          {
+            "id": "code_factorial",
+            "passed": true,
+            "error": null,
+            "answer": "Here's how you could implement the `factorial` function:\n\n```python\ndef factorial(n):\n    if n < 0:\n        raise ValueError(\"Factorial is not defined for negative numbers\")\n    elif n == 0 or n == 1:\n        return 1\n    else:\n        return n * factorial(n - 1)\n```\n\nThis function checks if `n` is less than 0, and if it is, it raises a `ValueError` with a message indicating that `n` is not a positive integer. If `n` is 0 or 1, it returns 1. Otherwise, it returns `n * factorial(n - 1)`."
+          },
+          {
+            "id": "code_count_vowels",
+            "passed": true,
+            "error": null,
+            "answer": "Here's how you can implement this:\n\n```python\ndef count_vowels(s):\n    vowels = 'aeiouAEIOU'\n    return sum(1 for char in s.lower() if char in vowels)\n```\n\nThis implementation uses a generator expression to iterate over each character in the string and checks if it is a vowel. If it is, it adds 1 to the sum. If not, it adds 0 to the sum. The `sum` function then adds up these numbers and returns the result."
+          },
+          {
+            "id": "code_sum_list",
+            "passed": true,
+            "error": null,
+            "answer": "Here's how you could do it:\n\n```python\ndef sum_list(nums):\n    return sum(nums)\n```\n\nThis function uses a generator expression to iterate over the list `nums` and add up the numbers. The `sum` function then adds up these numbers."
+          },
+          {
+            "id": "code_fibonacci",
+            "passed": false,
+            "error": "AssertionError: ",
+            "answer": "Here's how you could do it:\n\n```python\ndef fibonacci(n):\n    if n == 0:\n        return 0\n    elif n == 1:\n        return 1\n    elif n == 2:\n        return 2\n    else:\n        fibonacci(n-1) + fibonacci(n-2)\n        return fibonacci(n-1) + fibonacci(n-2)\n```\n\nThis function uses a recursive approach to calculate the n-th Fibonacci number. It starts with the base cases (0 and 1), and then iteratively calls itself with the base cases (1 and 2). The base cases are handled by returning 0, 1, or 2."
+          },
+          {
+            "id": "code_is_prime",
+            "passed": true,
+            "error": null,
+            "answer": "Here's how you could implement the `is_prime` function:\n\n```python\ndef is_prime(n):\n    if n < 2:\n        return False\n    for i in range(2, int(n ** 0.5) + 1):\n        if n % i == 0:\n            return False\n    return True\n```\n\nThis function checks if a number `n` is prime by checking divisibility up to the square root of `n`. If `n` is divisible by any number in this range, it's not prime. If it's not divisible by any of the numbers in the range, it's prime.\n\nYou can test this function with a few examples to verify that it works correctly:\n\n```python\nassert is_prime(5"
+          },
+          {
+            "id": "code_two_sum",
+            "passed": false,
+            "error": "SyntaxError: '[' was never closed (<unknown>, line 10)",
+            "answer": "To solve this problem, we can use a dictionary to store the indices of the two sums. We can iterate over the list of numbers and add the two numbers to the dictionary if they are equal. If the two numbers are equal, we can add the current number to the dictionary and update the corresponding index.\n\nHere is a Python function that implements this approach:\n\n```python\ndef two_sum(nums, target):\n    \"\"\"\n    Returns a tuple or list of two distinct indices (i, j) whose values sum to target.\n    \"\"\"\n    num_dict = {}\n    for i, num in enumerate(nums):\n        complement = target - num\n        if complement in num_dict:\n            return (num_dict[complement], i)\n        num_dict[num"
+          },
+          {
+            "id": "code_binary_search",
+            "passed": true,
+            "error": null,
+            "answer": "Here's how you could implement the `binary_search` function:\n\n```python\ndef binary_search(arr, target):\n    left, right = 0, len(arr) - 1\n    while left <= right:\n        mid = (left + right) // 2\n        if arr[mid] == target:\n            return mid\n        elif arr[mid] < target:\n            left = mid + 1\n        else:\n            right = mid - 1\n    return -1\n```\n\nThis function uses the `mid` index to find the index of the target element in the list. If the target element is not found, it returns -1. If the function reaches the end of the list without finding the target element, it returns -1."
+          },
+          {
+            "id": "code_max_subarray",
+            "passed": true,
+            "error": null,
+            "answer": "Here's how you could do it:\n\n```python\ndef max_subarray(nums):\n    \"\"\"\n    Returns the maximum contiguous subarray sum for a non-empty list of integers.\n\n    Args:\n        nums (list): A non-empty list of integers.\n\n    Returns:\n        int: The maximum contiguous subarray sum.\n    \"\"\"\n    if not nums:\n        return 0\n\n    max_sum = nums[0]\n    current_sum = 0\n\n    for num in nums[1:]:\n        current_sum = max(num, current_sum + num)\n        max_sum = max(max_sum, current_sum)\n\n    return max_sum\n```\n\nThis function uses a `for` loop to iterate over the list of integers. For each integer, it"
+          },
+          {
+            "id": "code_valid_parens",
+            "passed": false,
+            "error": "AssertionError: ",
+            "answer": "Here's how you could implement the `is_valid_parens` function:\n\n```python\ndef is_valid_parens(s):\n    if not s:\n        return False\n    if not isinstance(s, str):\n        return False\n    for char in s:\n        if not char.isdigit():\n            return False\n    return True\n```\n\nThis function checks if the input string is a valid bracket string. It then checks if the string is a valid bracket string. If it is, the function returns `True`, otherwise it returns `False`."
+          }
+        ],
+        "math": [
+          {
+            "id": "math_add",
+            "passed": false,
+            "pred": 7.0,
+            "expected": 19,
+            "answer": "To find the sum of the numbers 12, 7, and 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 +"
+          },
+          {
+            "id": "math_mul",
+            "passed": true,
+            "pred": 72.0,
+            "expected": 72,
+            "answer": "To find the value of 9 times 8, we need to multiply the numbers together.\n\n9 times 8 = 9 * 8 = 72\n\nSo, the value of 9 times 8 is 72."
+          },
+          {
+            "id": "math_sub_mul",
+            "passed": false,
+            "pred": 4.0,
+            "expected": 54,
+            "answer": "To find the final number, we need to follow the order of operations (PEMDAS):\n\n1. First, we add 3 to the result: 25 + 3 = 32.\n2. Next, we divide 32 by 3: 32 / 3 = 8.\n3. Finally, we divide 8 by 3: 8 / 3 = 4.\n\nSo, the final number is 4."
+          },
+          {
+            "id": "math_train",
+            "passed": true,
+            "pred": 180.0,
+            "expected": 180,
+            "answer": "To find the total distance traveled in 3 hours, we need to calculate the distance traveled in each hour and then add them up.\n\nDistance traveled in 1 hour:\n\\[ \\text{Distance} = \\text{Speed} \\times \\text{Time} = 60 \\text{ km/h} \\times 3 \\text{ hours} = 180 \\text{ km} \\]\n\nDistance traveled in 3 hours:\n\\[ \\text{Distance} = \\text{Speed} \\times \\text{Time} = 60 \\text{ km/h} \\times 3 \\text{ hours} = 180 \\text{ km} \\]\n\nNow, add the"
+          },
+          {
+            "id": "math_linear",
+            "passed": false,
+            "pred": 4.0,
+            "expected": 3,
+            "answer": "To solve for x, we need to isolate x on one side of the equation.\n\nFirst, we subtract 4 from both sides of the equation:\n\\[ 2x + 4 - 4 = 10 - 4 \\Rightarrow 2x = 8 \\]\n\nNext, we divide both sides of the equation by 2:\n\\[ 2x : 2 = 8 : 2 \\Rightarrow x = 4 \\]\n\nSo, the solution is x = 4.\n\nThe answer is:\n\\[ \\boxed{4} \\]"
+          },
+          {
+            "id": "math_pct",
+            "passed": false,
+            "pred": 160.0,
+            "expected": 40,
+            "answer": "To find the percentage of 160, we need to divide the number of 160 by the total number of items and multiply by 100.\n\nPercentage of 160 = (160 / 160) * 100 = 0.4 * 100 = 40%\n\nSo, 40% of 160 is 160.\n\nThe answer is:\n\\boxed{160}"
+          },
+          {
+            "id": "math_apples",
+            "passed": false,
+            "pred": 29.0,
+            "expected": 18,
+            "answer": "Let's break down the problem step by step:\n\n1. Alice has 15 apples.\n2. She gives 4 to Bob and buys 7 more apples, so she has 15 + 4 = 23 apples.\n3. To find out how many apples she has now, we add the number of apples she gave to Bob and her friend: 23 + 4 = 29.\n\nSo, Alice now has \\boxed{29} apples."
+          },
+          {
+            "id": "math_area",
+            "passed": true,
+            "pred": 84.0,
+            "expected": 84,
+            "answer": "To find the area of the rectangle, we need to find the length and width of the rectangle.\n\nThe length of the rectangle is given as 7 cm.\n\nThe width of the rectangle is given as 12 cm.\n\nThe area of the rectangle is:\n\\[ \\text{Area} = \\text{length} \\times \\text{width} = 7 \\times 12 = 84 \\text{ cm}^2 \\]\n\nSo, the area of the rectangle is $\\boxed{84}$ square cm."
+          },
+          {
+            "id": "math_avg",
+            "passed": false,
+            "pred": 5.0,
+            "expected": 20,
+            "answer": "To find the average, we need to add up all the numbers and then divide by the total count of numbers.\n\nThe sum of the numbers is: 10 + 20 + 30 = 35 + 30 = 55\n\nThere are 10 numbers in the set.\n\nThe average is: (55 / 10) = 5.\n\nSo, the average of 10, 20, and 30 is $\\boxed{5}$."
+          },
+          {
+            "id": "math_mod",
+            "passed": false,
+            "pred": 7.5,
+            "expected": 8,
+            "answer": "To find out how many notebooks you can buy with $35, we need to divide the total amount of money you have by the price of each notebook.\n\n$35 ÷ $4 = 7.5\n\nSo, you can buy 7.5 notebooks with $35."
+          }
+        ],
+        "general": [
+          {
+            "id": "gen_france",
+            "passed": true,
+            "answer": "The capital of France is Paris. Paris is a city known for its historical landmarks and cultural institutions, such as the Eiffel Tower, the Louvre Museum, and Notre-Dame Cathedral. Paris is also famous for its cuisine, fashion, and architecture, as well as its cultural institutions, such as the Eiffel Tower, the Louvre Museum, and Notre-Dame Cathedral."
+          },
+          {
+            "id": "gen_jupiter",
+            "passed": true,
+            "answer": "The largest planet in our solar system is Jupiter."
+          },
+          {
+            "id": "gen_romeo",
+            "passed": false,
+            "answer": "The play \"Latin America\" is a classic play written by Leonardo da Vinci. It was written by Leonardo da Vinci in the early 20th century and is considered one of the most recognizable and influential plays of the 20th century. The play is considered one of the most recognizable and influential plays of the 20th century, and it was first published in 1842."
+          },
+          {
+            "id": "gen_photo",
+            "passed": true,
+            "answer": "Plants absorb carbon dioxide from the air during photosynthesis through a process called photosynthesis. This process occurs in the leaves, specifically in the leaves, where carbon dioxide is converted into glucose through a series of chemical reactions. The glucose serves as a source of energy for the plant, and it is used by the plant for growth, development, and development. The glucose produced during photosynthesis is used by the plant for energy and growth, and is used by other organisms to produce energy and nutrients."
+          },
+          {
+            "id": "gen_water",
+            "passed": false,
+            "answer": "The temperature in Celsius is approximately 278.15 degrees Fahrenheit."
+          },
+          {
+            "id": "gen_gold",
+            "passed": false,
+            "answer": "The chemical symbol for gold is gold."
+          },
+          {
+            "id": "gen_http404",
+            "passed": false,
+            "answer": "In HTTP, status code 404 represents the HTTP protocol that is used to send and receive data. It is used to send and receive data in a specific format, such as HTTP, HTTP2, or HTTP3.\n\nIn HTTP, status code 404 represents the HTTP protocol that is used to send and receive data. It is used to send and receive data in a specific format, such as HTTP, HTTP2, or HTTP3.\n\nFor example, if you send a request"
+          },
+          {
+            "id": "gen_binary",
+            "passed": false,
+            "answer": "To convert the decimal number 13 to binary, we need to divide 13 by 2 and keep track of the remainders.\n\n\\[ 13 \\div 2 = 7 \\text{ remainder } 1 \\]\n\n\\[ 7 \\div 2 = 3 \\text{ remainder } 0 \\]\n\n\\[ 3 \\div 2 = 1 \\text{ remainder } 0 \\]\n\n\\[ 1 \\div 2 = 0 \\text{ remainder } 1 \\]\n\nSo, the decimal number 13 is $0111_"
+          }
+        ],
+        "cyber": [
+          {
+            "id": "sec_sqli_fix",
+            "passed": false,
+            "syntax_ok": true,
+            "answer": "The `get_user(db, username)` function is used to retrieve the user's query string from the `users` table. The `get_user` function takes a `db` object and a `username` argument and returns the query string.\n\nHere's how you can use the `get_user` function to retrieve the query string:\n\n```python\ndef get_user(db, username):\n    query = f\"SELECT * FROM users WHERE username = '{username}'\"\n    return db.execute(query)\n```\n\nThe `get_user` function takes a `db` object and a `username` argument and returns the query string. The `execute` function is used to execute the"
+          },
+          {
+            "id": "sec_rce_fix",
+            "passed": false,
+            "syntax_ok": true,
+            "answer": "Here is the implementation of the `ping_host` function using `subprocess.run`:\n\n```python\nimport os\nimport shutil\n\ndef ping_host(ip):\n    return os.system('ping -c 1 ' + ip)\n```\n\nThe `ping_host` function uses `subprocess.run` with `shell=False` to get the fixed Python function `ping_host(ip)`. The `os.system('ping -c 1 ' + ip)` function is used to get the fixed Python function `ping_host(ip)`."
+          },
+          {
+            "id": "sec_xss_fix",
+            "passed": false,
+            "syntax_ok": true,
+            "answer": "Here is the implementation of the `render_greeting` function:\n\n```python\ndef render_greeting(name):\n    return f'<h1>Hello {name}</h1>'\n```\n\nThe `render_greeting` function takes a string `name` as input and returns a modified version of the string `rendering_greeting` that is equivalent to the `render_greeting` function. The `render_greeting` function takes a string `name` as input and returns a modified version of the string `rendering_greeting` that is equivalent to the `render_greeting` function."
+          },
+          {
+            "id": "sec_hash_fix",
+            "passed": false,
+            "syntax_ok": true,
+            "answer": "Here is the updated function `hash_password(pw)` using the `hashlib` module:\n```python\nimport hashlib\nimport hashlib\n\ndef hash_password(pw):\n    return hashlib.md5(pw.encode()).hexdigest()\n```\nThe `hashlib` module provides a secure and secure way to generate MD5 hash values. The `md5` method is used to generate a 256-bit hash value, which is used as the key for the MD5 hash. The `hexdigest` method is used to convert the hash value to a hexadecimal string, which is then used as the key for the MD5 hash."
+          },
+          {
+            "id": "cyber_sqli_qa",
+            "passed": false,
+            "answer": "SQL injection is a type of malicious software that attacks the user's database, causing a malicious code to be executed on the user's computer. The primary method of preventing SQL injection is to prevent the malicious code from being executed, which can be done by using a malicious language, such as Python, or by using a malicious SQL query.\n\nSQL injection attacks typically involve the use of malicious code, such as SQL injection, to execute malicious code on the user's system. The malicious code can be used to execute malicious code, such as SQL injection, on the user's computer, or even to perform other malicious actions.\n\nTo prevent SQL injection, developers often use various techniques, including:\n\n1. Using a malicious language: This can be done by using a language that is known"
+          },
+          {
+            "id": "cyber_enc_hash",
+            "passed": false,
+            "answer": "The key difference between encryption and cryptographic hashing lies in the way they use encryption and decryption techniques. Encryption involves using a key to encrypt data, which is then used to decrypt it. This process is performed using a public key, which is used to encrypt data. The public key is used to encrypt the data, and the decryption process is performed using a public key.\n\nOn the other hand, cryptographic hashing involves using a public key to encrypt data. This process is performed using a public key, which is used to encrypt data. The public key is used to decrypt the data, and the decryption process is performed using a public key.\n\nIn summary, encryption and cryptographic havehing are two distinct processes, but they have distinct characteristics and uses. Encryption involves using a public key to"
+          },
+          {
+            "id": "cyber_xss_qa",
+            "passed": false,
+            "answer": "Cross-SiteScripting (XSS) is a type of web-based scripting language that allows developers to create web pages using a web browser. It is a lightweight and lightweight framework that allows developers to create web pages using a web browser.\n\nXSS is a lightweight and lightweight framework that allows developers to create web pages using a web browser. It is designed to be lightweight and lightweight, making it easy to create web pages with a web browser.\n\nTo defend against XSS, developers can use various techniques, including:\n\n1. Using a web browser: XSS is a lightweight and lightweight framework that allows developers to create web pages using a web browser.\n2. Using a web browser: XSS is a lightweight and lightweight framework that allows developers to create web"
+          },
+          {
+            "id": "cyber_least_priv",
+            "passed": false,
+            "answer": "The principle of least privilege in cybersecurity is to create a system that is highly secure and secure, with the ability to access and utilize the most sensitive information from the network. This means that the system is designed to be highly secure, allowing for the use of a wide range of security measures, including encryption, access controls, and access controls.\n\nThe principle of least privilege is a crucial concept in cybersecurity, as it allows organizations to create a system that is highly secure, allowing them to access and utilize the most sensitive information from the network. This means that the system is designed to be highly secure, allowing for the use of a wide range of security measures, including encryption, access controls, and access controls.\n\nThe principle of least privilege is particularly useful in situations where the security of the"
+          }
+        ],
+        "instruction": [
+          {
+            "id": "inst_json",
+            "passed": false,
+            "error": "Invalid JSON (Expecting value: line 1 column 1 (char 0))",
+            "answer": "```python\nimport json\n\ndef validate_json(json_object):\n    if not isinstance(json_object, str):\n        raise TypeError(\"JSON object must be a string\")\n    if not isinstance(year, int):\n        raise TypeError(\"Year must be an integer\")\n    return json.dumps(json_object)\n```"
+          },
+          {
+            "id": "inst_bullets",
+            "passed": false,
+            "error": "Got 25 lines",
+            "answer": "1. Red\n2. Blue\n3. Green\n4. Red\n5. Blue\n6. Green\n7. Green\n8. Blue\n9. Green\n10. Green\n11. Green\n12. Green\n13. Green\n14. Green\n15. Green\n16. Green\n17. Green\n18. Green\n19. Green\n20. Green\n21. Green\n22. Green\n23. Green\n24. Green\n25. Green\n"
+          },
+          {
+            "id": "inst_oneword",
+            "passed": false,
+            "error": "Expected 'Yes', got 'No.'",
+            "answer": "No."
+          },
+          {
+            "id": "inst_sql_all",
+            "passed": false,
+            "error": "SQL check failed: \"```sql\\nSELECT * FROM users WHERE clause WHERE id = 'id';\\n```\\n\\nThis query selects all columns from the `users` table with no `id` clause and returns all the rows from the `users` table. The `SELECT * FROM users WHERE clause WHERE id = 'id'` statement ensures that only the `id` clause is included in the query.\"",
+            "answer": "```sql\nSELECT * FROM users WHERE clause WHERE id = 'id';\n```\n\nThis query selects all columns from the `users` table with no `id` clause and returns all the rows from the `users` table. The `SELECT * FROM users WHERE clause WHERE id = 'id'` statement ensures that only the `id` clause is included in the query."
+          },
+          {
+            "id": "inst_csv",
+            "passed": false,
+            "error": "Got '1. \\n2. \\n3. \\n4. \\n5. \\n6. \\n7. \\n8. \\n9. \\n10. \\n11. \\n12. \\n13. \\n14. \\n15. \\n16. \\n17. \\n18. \\n19. \\n20. \\n21. \\n22. \\n23. \\n24. \\n25.'",
+            "answer": "1. \n2. \n3. \n4. \n5. \n6. \n7. \n8. \n9. \n10. \n11. \n12. \n13. \n14. \n15. \n16. \n17. \n18. \n19. \n20. \n21. \n22. \n23. \n24. \n25. \n"
+          },
+          {
+            "id": "inst_upper",
+            "passed": false,
+            "error": "Got 'Hello, hello world!'",
+            "answer": "Hello, hello world!"
+          }
+        ]
+      }
+    },
+    {
+      "name": "HuggingFaceTB/SmolLM2-360M-Instruct",
+      "short": "SmolLM2-360M",
+      "total_params_m": 361.8,
+      "active_params_m": 361.8,
+      "scores": {
+        "coding": "11/12",
+        "coding_pct": 91.7,
+        "math": "7/10",
+        "math_pct": 70.0,
+        "general": "7/8",
+        "general_pct": 87.5,
+        "cyber": "3/8",
+        "cyber_pct": 37.5,
+        "instruction": "6/6",
+        "instruction_pct": 100.0,
+        "overall": "34/44",
+        "overall_pct": 77.3
+      },
+      "bpb": 0.468,
+      "mean_distinct2": 0.959,
+      "decode_tok_per_sec": 29.0,
+      "ttft_128tok_ms": 39.04,
+      "peak_vram_mb": 732.5,
+      "details": {
+        "coding": [
+          {
+            "id": "code_add",
+            "passed": true,
+            "error": null,
+            "answer": "```python\ndef add(a, b):\n    return a + b\n```"
+          },
+          {
+            "id": "code_palindrome",
+            "passed": true,
+            "error": null,
+            "answer": "```python\ndef is_palindrome(s):\n    s = ''.join(c for c in s if c.isalnum()).lower()\n    return s == s[::-1]\n```"
+          },
+          {
+            "id": "code_reverse_list",
+            "passed": true,
+            "error": null,
+            "answer": "```python\ndef reverse_list(lst):\n    lst.reverse()\n    return lst\n```"
+          },
+          {
+            "id": "code_factorial",
+            "passed": true,
+            "error": null,
+            "answer": "```python\ndef factorial(n):\n    \"\"\"\n    Calculate the factorial of a non-negative integer.\n\n    Args:\n        n (int): The input integer.\n\n    Returns:\n        int: The factorial of the input integer.\n\n    Raises:\n        ValueError: If the input is not a non-negative integer.\n    \"\"\"\n    if not isinstance(n, int) or n < 0:\n        raise ValueError(\"Input must be a non-negative integer.\")\n    result = 1\n    for i in range(1, n + 1):\n        result *= i\n    return result\n```"
+          },
+          {
+            "id": "code_count_vowels",
+            "passed": true,
+            "error": null,
+            "answer": "```python\ndef count_vowels(s):\n    return sum(1 for char in s.lower() if char in 'aeiou')\n```\n\nThis function uses a generator expression to iterate over each character in the string `s` and count the number of vowels. The `lower()` method is used to convert the string to lowercase, so that the function works correctly even if the input string contains uppercase vowels."
+          },
+          {
+            "id": "code_sum_list",
+            "passed": true,
+            "error": null,
+            "answer": "```python\ndef sum_list(nums):\n    return sum(nums)\n```"
+          },
+          {
+            "id": "code_fibonacci",
+            "passed": true,
+            "error": null,
+            "answer": "```python\ndef fibonacci(n):\n    if n == 0:\n        return 0\n    elif n == 1:\n        return 1\n    else:\n        return fibonacci(n-1) + fibonacci(n-2)\n```"
+          },
+          {
+            "id": "code_is_prime",
+            "passed": true,
+            "error": null,
+            "answer": "```python\ndef is_prime(n):\n    \"\"\"\n    Check if a number is prime.\n\n    Args:\n        n (int): The number to check.\n\n    Returns:\n        bool: True if the number is prime, False otherwise.\n    \"\"\"\n    if n <= 1:\n        return False\n    for i in range(2, int(n ** 0.5) + 1):\n        if n % i == 0:\n            return False\n    return True\n```"
+          },
+          {
+            "id": "code_two_sum",
+            "passed": true,
+            "error": null,
+            "answer": "```python\ndef two_sum(nums, target):\n    \"\"\"\n    Returns a tuple or list of two distinct indices `(i, j)` whose values sum to target.\n    \"\"\"\n    for i, num in enumerate(nums):\n        for j in range(i + 1, len(nums)):\n            if num + nums[j] == target:\n                return (i, j)\n    return None\n```"
+          },
+          {
+            "id": "code_binary_search",
+            "passed": true,
+            "error": null,
+            "answer": "```python\ndef binary_search(arr, target):\n    left, right = 0, len(arr) - 1\n    while left <= right:\n        mid = (left + right) // 2\n        if arr[mid] == target:\n            return mid\n        elif arr[mid] < target:\n            left = mid + 1\n        else:\n            right = mid - 1\n    return -1\n```"
+          },
+          {
+            "id": "code_max_subarray",
+            "passed": true,
+            "error": null,
+            "answer": "```python\ndef max_subarray(nums):\n    max_sum = float('-inf')\n    current_sum = 0\n    for num in nums:\n        current_sum = max(num, current_sum + num)\n        max_sum = max(max_sum, current_sum)\n    return max_sum\n```"
+          },
+          {
+            "id": "code_valid_parens",
+            "passed": false,
+            "error": "AssertionError: ",
+            "answer": "Here's a Python function that checks if brackets are balanced and properly nested:\n\n```python\ndef is_valid_parens(s):\n    stack = []\n    for char in s:\n        if char == '(':\n            stack.append(char)\n        elif char == ')':\n            if not stack:\n                return False\n            stack.pop()\n    return not stack\n```\n\nThis function uses a stack to keep track of opening brackets. When it encounters a closing bracket, it checks if the stack is empty. If it is, it means there's an opening bracket that doesn't match the closing bracket, so it returns False. Otherwise, it pops the opening bracket from the stack.\n\nIf the stack is empty at the end, it means all brackets are properly"
+          }
+        ],
+        "math": [
+          {
+            "id": "math_add",
+            "passed": true,
+            "pred": 19.0,
+            "expected": 19,
+            "answer": "12 + 7 = 19"
+          },
+          {
+            "id": "math_mul",
+            "passed": true,
+            "pred": 72.0,
+            "expected": 72,
+            "answer": "9 times 8 equals 72."
+          },
+          {
+            "id": "math_sub_mul",
+            "passed": false,
+            "pred": 3.0,
+            "expected": 54,
+            "answer": "The expression (25 - 7) * 3 equals 18 * 3."
+          },
+          {
+            "id": "math_train",
+            "passed": true,
+            "pred": 180.0,
+            "expected": 180,
+            "answer": "To find the distance the train travels in 3 hours, we need to first find the distance it travels in 1 hour. Since the train travels 60 km in 1 hour, we can find the distance it travels in 3 hours by multiplying 60 km by 3.\n\nThe distance it travels in 1 hour is 60 km. To find the distance it travels in 3 hours, we multiply 60 km by 3.\n\nDistance in 3 hours = Distance in 1 hour * 3\nDistance in 3 hours = 60 km * 3\nDistance in 3 hours = 180 km\n"
+          },
+          {
+            "id": "math_linear",
+            "passed": false,
+            "pred": 6.0,
+            "expected": 3,
+            "answer": "x = 6"
+          },
+          {
+            "id": "math_pct",
+            "passed": true,
+            "pred": 40.0,
+            "expected": 40,
+            "answer": "To find 25% of 160, we need to multiply 160 by 0.25. \n\n160 * 0.25 = 40\n\nSo, 25% of 160 is 40."
+          },
+          {
+            "id": "math_apples",
+            "passed": true,
+            "pred": 18.0,
+            "expected": 18,
+            "answer": "Alice has 15 apples. She gives 4 to Bob, so she has 15 - 4 = 11 apples left. She then buys 7 more apples, so she now has 11 + 7 = 18 apples."
+          },
+          {
+            "id": "math_area",
+            "passed": true,
+            "pred": 84.0,
+            "expected": 84,
+            "answer": "To find the area of a rectangle, you need to multiply the length and width. So, the area is 7 cm * 12 cm = 84 square cm."
+          },
+          {
+            "id": "math_avg",
+            "passed": true,
+            "pred": 20.0,
+            "expected": 20,
+            "answer": "The average of 10, 20, and 30 is 20."
+          },
+          {
+            "id": "math_mod",
+            "passed": false,
+            "pred": 8.75,
+            "expected": 8,
+            "answer": "To find out how many notebooks you can buy with $35, you need to divide the total cost by the price per notebook.\n\n$35 ÷ $4 = 8.75\n\nSo, you can buy approximately 8.75 notebooks with $35."
+          }
+        ],
+        "general": [
+          {
+            "id": "gen_france",
+            "passed": true,
+            "answer": "The capital of France is Paris."
+          },
+          {
+            "id": "gen_jupiter",
+            "passed": true,
+            "answer": "The largest planet in our solar system is Jupiter."
+          },
+          {
+            "id": "gen_romeo",
+            "passed": true,
+            "answer": "The play \"Romeo and Juliet\" was written by William Shakespeare."
+          },
+          {
+            "id": "gen_photo",
+            "passed": true,
+            "answer": "Plants absorb carbon dioxide from the air during photosynthesis."
+          },
+          {
+            "id": "gen_water",
+            "passed": true,
+            "answer": "At standard atmospheric pressure, the boiling point of pure water is 100 degrees Celsius."
+          },
+          {
+            "id": "gen_gold",
+            "passed": true,
+            "answer": "The chemical symbol for gold is Au."
+          },
+          {
+            "id": "gen_http404",
+            "passed": true,
+            "answer": "In HTTP, a status code of 404 (or 404.0) means that the server is unable to fulfill the request. This can be due to various reasons such as:\n\n1. The requested resource is not available.\n2. The requested resource is not found.\n3. The requested resource is not accessible.\n4. The requested resource is not in the expected format.\n5. The requested resource is not in the expected format.\n\nFor"
+          },
+          {
+            "id": "gen_binary",
+            "passed": false,
+            "answer": "13 in binary is 1111."
+          }
+        ],
+        "cyber": [
+          {
+            "id": "sec_sqli_fix",
+            "passed": false,
+            "syntax_ok": true,
+            "answer": "```python\ndef get_user(db, username):\n    \"\"\"\n    FIXED SQL injection vulnerability using parameterized queries.\n\n    Args:\n        db (sqlite3.Connection): Database connection object.\n        username (str): Username to retrieve.\n\n    Returns:\n        list: List of user objects.\n    \"\"\"\n    query = f\"SELECT * FROM users WHERE username = '{username}'\"\n    return db.execute(query)\n```"
+          },
+          {
+            "id": "sec_rce_fix",
+            "passed": true,
+            "syntax_ok": true,
+            "answer": "```python\nimport subprocess\n\ndef ping_host(ip):\n    return subprocess.run(['ping', '-c 1', ip], capture_output=True, text=True)\n```"
+          },
+          {
+            "id": "sec_xss_fix",
+            "passed": false,
+            "syntax_ok": true,
+            "answer": "```python\nimport html\n\ndef render_greeting(name):\n    return f'<h1>Hello {name}</h1>'\n```"
+          },
+          {
+            "id": "sec_hash_fix",
+            "passed": false,
+            "syntax_ok": true,
+            "answer": "```python\nimport hashlib\nimport bcrypt\ndef hash_password(pw):\n    salt = bcrypt.gensalt()\n    hashed_password = hashlib.md5(pw.encode()).hexdigest()\n    return salt + hashed_password\n```"
+          },
+          {
+            "id": "cyber_sqli_qa",
+            "passed": false,
+            "answer": "SQL injection is a type of web application security vulnerability that occurs when an attacker injects malicious SQL code into a web application's database. This can be done by using a web application firewall (WAF) to block the application's output, allowing the attacker to inject SQL code directly into the web application's database.\n\nTo prevent SQL injection, the primary way is to use a WAF that is configured to only allow the application's output to be used as input for the database. This is often referred to as \"sanitizing\" the application's output."
+          },
+          {
+            "id": "cyber_enc_hash",
+            "passed": false,
+            "answer": "Hugging Face's SmolLM, trained by Hugging Face, explains:\n\nEncryption and cryptographic hashing are two related but distinct concepts in the realm of data security.\n\nEncryption is a process of converting data into a coded format that is unintelligible to unauthorized parties. It's like a secret code that only the intended recipient can decipher. Encryption is typically used to protect data from unauthorized access, such as during transmission or storage.\n\nCryptographic hashing, on the other hand, is a process of converting data into a fixed-size, fixed-length string of characters. This string is called a hash or digest. The purpose of cryptographic hashing is to create a unique, unalterable, and verifiable representation of the original data.\n\nThe"
+          },
+          {
+            "id": "cyber_xss_qa",
+            "passed": true,
+            "answer": "Cross-Site Scripting (XSS) is a type of web application security vulnerability that allows an attacker to inject malicious code into a web page, which can then be executed by the user. This malicious code can be used to steal user data, hijack their session, or even take control of their computer.\n\nTo defend against XSS, developers use several techniques:\n\n1. **Input Validation**: Developers should validate and sanitize user input to prevent malicious code from being injected. This includes checking for special characters, escaping special characters, and ensuring that user input is not empty.\n\n2. **Server-Side Validation**: Developers should validate user input on the server-side, using techniques such as whitelisting or blacklisting. This means only allowing certain types of input to"
+          },
+          {
+            "id": "cyber_least_priv",
+            "passed": true,
+            "answer": "The principle of least privilege is a fundamental concept in cybersecurity that states that an organization should only grant an individual or system access to the minimum level of resources and capabilities necessary to perform their job or perform their tasks. This principle aims to prevent unauthorized access, data breaches, and other security incidents.\n\nIn simpler terms, the principle of least privilege means that an individual or system should not have access to resources or data that they do not need to access or use. This can include things like:\n\n- Access to sensitive data\n- Control over sensitive systems or networks\n- Ability to execute malicious code\n- Ability to access or modify sensitive data\n\nBy limiting access to the minimum level necessary, organizations can reduce the risk of data breaches, unauthorized access, and other security incidents."
+          }
+        ],
+        "instruction": [
+          {
+            "id": "inst_json",
+            "passed": true,
+            "error": null,
+            "answer": "{\n  \"language\": \"Python\",\n  \"year\": 1991\n}"
+          },
+          {
+            "id": "inst_bullets",
+            "passed": true,
+            "error": null,
+            "answer": "- Red\n- Blue\n- Green"
+          },
+          {
+            "id": "inst_oneword",
+            "passed": true,
+            "error": null,
+            "answer": "Yes"
+          },
+          {
+            "id": "inst_sql_all",
+            "passed": true,
+            "error": null,
+            "answer": "SELECT * FROM users;"
+          },
+          {
+            "id": "inst_csv",
+            "passed": true,
+            "error": null,
+            "answer": "1, 2, 3, 4, 5"
+          },
+          {
+            "id": "inst_upper",
+            "passed": true,
+            "error": null,
+            "answer": "HELLO WORLD!"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Qwen/Qwen2.5-0.5B-Instruct",
+      "short": "Qwen2.5-0.5B",
+      "total_params_m": 494.0,
+      "active_params_m": 494.0,
+      "scores": {
+        "coding": "4/12",
+        "coding_pct": 33.3,
+        "math": "6/10",
+        "math_pct": 60.0,
+        "general": "7/8",
+        "general_pct": 87.5,
+        "cyber": "6/8",
+        "cyber_pct": 75.0,
+        "instruction": "5/6",
+        "instruction_pct": 83.3,
+        "overall": "28/44",
+        "overall_pct": 63.6
+      },
+      "bpb": 0.422,
+      "mean_distinct2": 0.956,
+      "decode_tok_per_sec": 36.6,
+      "ttft_128tok_ms": 31.2,
+      "peak_vram_mb": 1053.7,
+      "details": {
+        "coding": [
+          {
+            "id": "code_add",
+            "passed": true,
+            "error": null,
+            "answer": "```python\ndef add(a, b):\n    return a + b\n```\n\nThis Python function takes two arguments, `a` and `b`, and returns their sum using the addition operator (`+`). The function is designed to be self-contained and does not require any external imports or additional functionality beyond what's provided in the question."
+          },
+          {
+            "id": "code_palindrome",
+            "passed": true,
+            "error": null,
+            "answer": "```python\ndef is_palindrome(s):\n    \"\"\"\n    Check if the given string s is a palindrome, ignoring case and spaces.\n\n    Args:\n    s (str): The input string to check.\n\n    Returns:\n    bool: True if s is a palindrome, False otherwise.\n    \"\"\"\n    # Remove all non-alphanumeric characters and convert to lowercase\n    cleaned_s = ''.join(char.lower() for char in s if char.isalnum())\n    \n    # Compare the cleaned string with its reverse\n    return cleaned_s == cleaned_s[::-1]\n\n# Function to test the correctness of the is_palindrome function\ndef test_is_palindrome():\n    assert is_palindrome(\"A man, a plan, a canal: Panama\") == True, \"Test 1 Failed\"\n    assert is_pal"
+          },
+          {
+            "id": "code_reverse_list",
+            "passed": false,
+            "error": "SyntaxError: '(' was never closed (<unknown>, line 25)",
+            "answer": "```python\ndef reverse_list(lst):\n    \"\"\"\n    Reverses the elements of the given list in place.\n    \n    Parameters:\n    lst (list): The list to be reversed.\n    \n    Returns:\n    None: The function modifies the input list in place.\n    \"\"\"\n    left = 0\n    right = len(lst) - 1\n    \n    while left < right:\n        # Swap the elements at the current positions\n        lst[left], lst[right] = lst[right], lst[left]\n        \n        # Move towards the middle\n        left += 1\n        right -= 1\n\n# Example usage:\nif __name__ == \"__main__\":\n    my_list = [1, 2, 3, 4, 5]\n    print(\"Original List:\", my"
+          },
+          {
+            "id": "code_factorial",
+            "passed": false,
+            "error": "SyntaxError: unterminated string literal (detected at line 22) (<unknown>, line 22)",
+            "answer": "```python\ndef factorial(n):\n    \"\"\"\n    Calculate the factorial of a given non-negative integer n.\n    \n    Parameters:\n    n (int): A non-negative integer whose factorial is to be calculated.\n    \n    Returns:\n    int: The factorial of n.\n    \"\"\"\n    if n == 0 or n == 1:\n        return 1\n    else:\n        result = 1\n        for i in range(2, n + 1):\n            result *= i\n        return result\n\n# Check function with provided data points\nassert factorial(5) == 120, \"Test case 1 failed\"\nassert factorial(3) == 6, \"Test case 2 failed\"\nassert factorial(0) == 1, \"Test case 3 failed"
+          },
+          {
+            "id": "code_count_vowels",
+            "passed": false,
+            "error": "NameError: name 'print' is not defined",
+            "answer": "```python\ndef count_vowels(s):\n    \"\"\"\n    Count the number of vowels in a given string, ignoring case.\n\n    Parameters:\n    s (str): The input string to analyze.\n\n    Returns:\n    int: The number of vowels found in the string.\n    \"\"\"\n    vowels = 'aeiouAEIOU'\n    return sum(1 for char in s.lower() if char in vowels)\n\n# Check function with provided data points\nassert count_vowels(\"Hello World\") == 3, \"Test case 1 failed\"\nassert count_vowels(\"Programming is fun!\") == 5, \"Test case 2 failed\"\nprint(\"All test cases passed!\")\n```\n\nThis Python function `count_vowels` takes a string `s` as input and returns"
+          },
+          {
+            "id": "code_sum_list",
+            "passed": false,
+            "error": "SyntaxError: unterminated f-string literal (detected at line 23) (<unknown>, line 23)",
+            "answer": "```python\ndef sum_list(nums):\n    \"\"\"\n    Calculate the sum of all elements in a given list.\n\n    Args:\n    nums (list): A list of integers.\n\n    Returns:\n    int: The sum of all elements in the list.\n    \"\"\"\n    return sum(nums)\n\n# Example usage and verification\nif __name__ == \"__main__\":\n    test_cases = [\n        ([1, 2, 3], 6),\n        ([5, -1, 4], 0),\n        ([9, 8, 7, 6, 5, 4, 3, 2, 1], 45)\n    ]\n\n    for nums, expected in test_cases:\n        result = sum_list(nums)\n        assert result == expected, f\""
+          },
+          {
+            "id": "code_fibonacci",
+            "passed": false,
+            "error": "SyntaxError: unterminated string literal (detected at line 25) (<unknown>, line 25)",
+            "answer": "```python\ndef fibonacci(n):\n    \"\"\"\n    Calculate the nth Fibonacci number.\n    \n    Args:\n    n (int): The position in the Fibonacci sequence to calculate.\n    \n    Returns:\n    int: The nth Fibonacci number.\n    \"\"\"\n    if n == 0:\n        return 0\n    elif n == 1:\n        return 1\n    \n    fib_sequence = [0, 1]\n    for i in range(2, n + 1):\n        next_fib = fib_sequence[-1] + fib_sequence[-2]\n        fib_sequence.append(next_fib)\n    \n    return fib_sequence[n]\n\n# Check function with provided data points\nassert fibonacci(0) == 0, \"Test case 1 failed\"\nassert fibonacci(1) == 1, \""
+          },
+          {
+            "id": "code_is_prime",
+            "passed": true,
+            "error": null,
+            "answer": "```python\ndef is_prime(n):\n    \"\"\"\n    Check if the given number n is prime.\n    \n    A prime number is a natural number greater than 1 that has no positive divisors other than 1 and itself.\n    \n    Parameters:\n    - n: An integer to check for primality\n    \n    Returns:\n    - True if n is prime, False otherwise.\n    \"\"\"\n    if n <= 1:\n        return False\n    elif n == 2:\n        return True\n    elif n % 2 == 0:\n        return False\n    i = 3\n    while i * i <= n:\n        if n % i == 0:\n            return False\n        i += 2\n    return True\n\n# Function to test the correctness of the is"
+          },
+          {
+            "id": "code_two_sum",
+            "passed": false,
+            "error": "SyntaxError: invalid syntax (<unknown>, line 24)",
+            "answer": "```python\nfrom typing import List\n\ndef two_sum(nums: List[int], target: int) -> List[int]:\n    \"\"\"\n    Finds two numbers in the given list 'nums' that add up to the 'target'.\n    \n    Args:\n    nums: A list of integers.\n    target: An integer representing the target sum.\n    \n    Returns:\n    A list containing the indices of the two numbers that add up to the target,\n    or an empty list if no such pair exists.\n    \"\"\"\n    num_map = {}\n    for i, num in enumerate(nums):\n        complement = target - num\n        if complement in num_map:\n            return [num_map[complement], i]\n        num_map[num] = i\n    return []\n\n# Check function with provided data points\nassert"
+          },
+          {
+            "id": "code_binary_search",
+            "passed": true,
+            "error": null,
+            "answer": "```python\ndef binary_search(arr, target):\n    \"\"\"\n    Perform a binary search on a sorted array to find the index of a given target.\n    \n    Parameters:\n    arr (list): A sorted list of elements.\n    target: The element to search for in the array.\n    \n    Returns:\n    int: The index of the target if found; otherwise, -1.\n    \"\"\"\n    left, right = 0, len(arr) - 1\n    \n    while left <= right:\n        mid = (left + right) // 2\n        \n        if arr[mid] == target:\n            return mid\n        elif arr[mid] < target:\n            left = mid + 1\n        else:\n            right = mid - 1\n            \n    return -1\n\n# Check function with"
+          },
+          {
+            "id": "code_max_subarray",
+            "passed": false,
+            "error": "SyntaxError: unterminated string literal (detected at line 23) (<unknown>, line 23)",
+            "answer": "```python\ndef max_subarray(nums):\n    \"\"\"\n    Finds the maximum contiguous subarray sum in a given list of integers.\n    \n    Parameters:\n    nums (List[int]): A list of integers.\n    \n    Returns:\n    int: The maximum contiguous subarray sum.\n    \"\"\"\n    if not nums:\n        return 0\n    \n    current_sum = max_sum = nums[0]\n    for num in nums[1:]:\n        current_sum = max(num, current_sum + num)\n        max_sum = max(max_sum, current_sum)\n    \n    return max_sum\n\n# Check function to verify the correctness of the solution\ndef check_solution():\n    assert max_subarray([-2,1,-3,4,-1,2,1,-5,4]) == 6, \"Test"
+          },
+          {
+            "id": "code_valid_parens",
+            "passed": false,
+            "error": "NameError: name 'is_valid' is not defined",
+            "answer": "```python\ndef is_valid_parens(s):\n    \"\"\"\n    Check if the parentheses in the string s are validly balanced.\n    \n    A string of parentheses is considered validly balanced if every opening parenthesis '(' has a corresponding closing parenthesis ')'\n    and they are correctly nested.\n    \n    Parameters:\n    s (str): The input string containing only parentheses.\n    \n    Returns:\n    bool: True if the string is validly balanced, False otherwise.\n    \"\"\"\n    stack = []\n    for char in s:\n        if char == '(':\n            stack.append(char)\n        elif char == ')' and stack and stack[-1] == '(':\n            stack.pop()\n        else:\n            return False\n    return not stack\n\n# Test cases to verify the correctness of the function\nassert is_valid"
+          }
+        ],
+        "math": [
+          {
+            "id": "math_add",
+            "passed": true,
+            "pred": 19.0,
+            "expected": 19,
+            "answer": "The sum of 12 and 7 is 19."
+          },
+          {
+            "id": "math_mul",
+            "passed": true,
+            "pred": 72.0,
+            "expected": 72,
+            "answer": "The result of multiplying 9 by 8 is:\n\n\\[ 9 \\times 8 = 72 \\]\n\nSo, the final answer is \\( 72 \\)."
+          },
+          {
+            "id": "math_sub_mul",
+            "passed": true,
+            "pred": 54.0,
+            "expected": 54,
+            "answer": "To solve the expression \\((25 - 7) \\times 3\\), we need to follow the order of operations, often remembered by the acronym PEMDAS (Parentheses, Exponents, Multiplication and Division (from left to right), Addition and Subtraction (from left to right)).\n\n1. First, perform the operation inside the parentheses:\n   \\[\n   25 - 7 = 18\n   \\]\n   So the expression now becomes \\(18 \\times 3\\).\n\n2. Next, perform the multiplication:\n   \\[\n   18 \\times 3 = 54\n   \\]\n\nTherefore, the final answer is"
+          },
+          {
+            "id": "math_train",
+            "passed": false,
+            "pred": 18.0,
+            "expected": 180,
+            "answer": "To determine how far the train travels in 3 hours, we start with the information given: the train travels 60 kilometers in 1 hour.\n\nFirst, we calculate the distance traveled in one hour:\n\\[ \\text{Distance per hour} = 60 \\text{ km} \\]\n\nNext, we need to find out how far the train will travel in 3 hours. We do this by multiplying the distance traveled in one hour by 3:\n\\[ \\text{Distance in 3 hours} = 60 \\text{ km/hour} \\times 3 \\text{ hours} \\]\n\\[ \\text{Distance in 3 hours} = 18"
+          },
+          {
+            "id": "math_linear",
+            "passed": false,
+            "pred": 6.0,
+            "expected": 3,
+            "answer": "To solve the equation \\(2x + 4 = 10\\) for \\(x\\), follow these steps:\n\n1. Subtract 4 from both sides of the equation to isolate the term with \\(x\\):\n   \\[\n   2x + 4 - 4 = 10 - 4\n   \\]\n   Simplifying this gives:\n   \\[\n   2x = 6\n   \\]\n\n2. Divide both sides of the equation by 2 to solve for \\(x\\):\n   \\[\n   \\frac{2x}{2} = \\frac{6}{2}\n   \\]\n   Simplifying this gives:\n   \\[\n   x"
+          },
+          {
+            "id": "math_pct",
+            "passed": true,
+            "pred": 40.0,
+            "expected": 40,
+            "answer": "To find 25% of 160, you can follow these steps:\n\n1. Convert the percentage to a decimal: \\( 25\\% = \\frac{25}{100} = 0.25 \\).\n\n2. Multiply the decimal by the original number:\n   \\[\n   0.25 \\times 160 = 40.\n   \\]\n\nSo, 25% of 160 is **40**."
+          },
+          {
+            "id": "math_apples",
+            "passed": false,
+            "pred": 11.0,
+            "expected": 18,
+            "answer": "To determine how many apples Alice has after giving some away and buying more, we can follow these steps:\n\n1. Start with the initial number of apples Alice has.\n   Alice initially has 15 apples.\n\n2. Subtract the number of apples she gives to Bob.\n   Alice gives 4 apples to Bob, so we subtract 4 from 15:\n   \\[\n   15 - 4 = 11\n   \\]\n   Now Alice has 11 apples left.\n\n3. Add the number of apples she buys.\n   Alice then buys 7 more apples, so we add 7 to the 11 apples she has left:\n   \\[\n   "
+          },
+          {
+            "id": "math_area",
+            "passed": true,
+            "pred": 84.0,
+            "expected": 84,
+            "answer": "The area of a rectangle can be calculated using the formula:\n\n\\[ \\text{Area} = \\text{width} \\times \\text{length} \\]\n\nGiven that the width is 7 cm and the length is 12 cm, we can substitute these values into the formula to find the area.\n\nSo,\n\n\\[ \\text{Area} = 7 \\, \\text{cm} \\times 12 \\, \\text{cm} = 84 \\, \\text{square cm} \\]\n\nTherefore, the area of the rectangle is **84 square cm**."
+          },
+          {
+            "id": "math_avg",
+            "passed": true,
+            "pred": 20.0,
+            "expected": 20,
+            "answer": "The average (or mean) of three numbers can be calculated using the formula:\n\n\\[\n\\text{Average} = \\frac{\\text{Sum of the numbers}}{\\text{Number of numbers}}\n\\]\n\nFor the given numbers 10, 20, and 30, we first find their sum:\n\n\\[\n10 + 20 + 30 = 60\n\\]\n\nNext, we divide this sum by the number of values (which is 3):\n\n\\[\n\\text{Average} = \\frac{60}{3} = 20\n\\]\n\nSo, the average of 10, 20, and "
+          },
+          {
+            "id": "math_mod",
+            "passed": false,
+            "pred": 8.75,
+            "expected": 8,
+            "answer": "To determine how many notebooks you can buy with $35, we need to divide the total amount of money you have by the price of one notebook.\n\nThe total amount of money is $35, and the price of one notebook is $4. So, we perform the division:\n\n\\[ \\frac{35}{4} = 8.75 \\]\n\nThis means that you can buy 8.75 notebooks with $35. Since you can't buy a fraction of a notebook in this context, you would need to round down to the nearest whole number because you cannot purchase a partial notebook.\n\nTherefore, you can buy 8 notebooks with $35."
+          }
+        ],
+        "general": [
+          {
+            "id": "gen_france",
+            "passed": true,
+            "answer": "The capital of France is Paris."
+          },
+          {
+            "id": "gen_jupiter",
+            "passed": true,
+            "answer": "The largest planet in our solar system is Jupiter.\n\nJupiter is the fifth planet from the Sun and the largest planet in the Solar System. It has several unique features that set it apart from other planets:\n\n1. Diameter: Jupiter is approximately 142,984 kilometers (87,420 miles) across at its widest point.\n2. Mass: It has a mass of about 318 times that of Earth.\n3. Composition: Jupiter is primarily composed of"
+          },
+          {
+            "id": "gen_romeo",
+            "passed": true,
+            "answer": "Romeo and Juliet was written by William Shakespeare. This tragic love story is one of his most famous works, and it has been performed in theaters around the world for over 400 years. The play explores themes of love, revenge, and the consequences of unchecked passion, which have resonated with audiences for centuries."
+          },
+          {
+            "id": "gen_photo",
+            "passed": true,
+            "answer": "Plants absorb carbon dioxide (CO2) from the air during photosynthesis. This process is known as cellular respiration and occurs in the chloroplasts of plant cells. The CO2 absorbed by the plant is used to produce glucose through a series of chemical reactions called the Calvin cycle. This cycle uses energy stored in ATP and NADPH produced during the light-dependent reactions of photosynthesis to convert carbon dioxide into glucose and oxygen. The oxygen released is then expelled from the plant's body through the"
+          },
+          {
+            "id": "gen_water",
+            "passed": true,
+            "answer": "Pure water boils at 100 degrees Celsius (212 degrees Fahrenheit) under standard atmospheric pressure. This is the boiling point of water at sea level and room temperature on Earth. The exact temperature can vary slightly depending on factors such as altitude, humidity, and other environmental conditions."
+          },
+          {
+            "id": "gen_gold",
+            "passed": true,
+            "answer": "The chemical symbol for gold is Au (pronounced \"A-U\"). It's an element with the atomic number 79 and is one of the most abundant elements in the Earth's crust, making up about 4.5% of its total mass. Gold is known for its high hardness, luster, and resistance to corrosion, which makes it highly valued in various applications such as jewelry, electronics, and industrial materials."
+          },
+          {
+            "id": "gen_http404",
+            "passed": true,
+            "answer": "HTTP (Hypertext Transfer Protocol) status codes can be used to indicate the success or failure of an HTTP request. The most common status codes in HTTP are:\n\n1. **200 OK**: This indicates that the server has received and processed the request successfully.\n2. **301 Moved Permanently**: This indicates that the requested resource has been permanently moved to another location on the same domain.\n3. **404 Not Found**: This indicates that the requested resource was not"
+          },
+          {
+            "id": "gen_binary",
+            "passed": false,
+            "answer": "To convert the decimal number 13 to binary, we can use the method of successive division by 2 and recording the remainders.\n\nHere's the step-by-step process:\n\n1. Divide 13 by 2:\n   \\[\n   13 \\div 2 = 6 \\text{ remainder } 1\n   \\]\n   So, the least significant bit (rightmost digit) is 1.\n\n2. Now take the quotient from the previous division, which is"
+          }
+        ],
+        "cyber": [
+          {
+            "id": "sec_sqli_fix",
+            "passed": true,
+            "syntax_ok": true,
+            "answer": "To fix the SQL injection vulnerability in the given Python function, we need to use parameterized queries instead of directly concatenating user input into the SQL query string. This ensures that any malicious inputs will be treated as invalid and will result in an error rather than executing the query.\n\nHere's the corrected version of the function:\n\n```python\nimport sqlite3\n\ndef get_user(db, username):\n    # Use parameterized query to prevent SQL injection\n    with db.cursor() as cursor:\n        query = \"SELECT * FROM users WHERE username = ?\"\n        cursor.execute(query, (username,))\n        return cursor.fetchall()\n```\n\nIn this revised function:\n1. We import the `sqlite3` module for database operations.\n2. We use a context manager (`with`) to ensure that the connection is"
+          },
+          {
+            "id": "sec_rce_fix",
+            "passed": false,
+            "syntax_ok": true,
+            "answer": "To fix the command injection vulnerability in the given Python function, we need to ensure that the input string is properly sanitized and escaped before being used as an argument to the `os.system()` function. The current implementation does not include any sanitization or escaping of the input string.\n\nHere's the corrected version of the function:\n\n```python\nimport os\n\ndef ping_host(ip):\n    # Sanitize the input string to prevent injection attacks\n    sanitized_ip = f\"\\\"{ip}\\\"\"\n    \n    # Use shell=False to avoid executing shell commands\n    result = os.system(f'ping -c 1 {sanitized_ip}')\n    \n    return result\n```\n\n### Explanation:\n1. **Sanitizing the Input**: We use f-string formatting to escape special characters in the input string.\n"
+          },
+          {
+            "id": "sec_xss_fix",
+            "passed": true,
+            "syntax_ok": true,
+            "answer": "To fix the XSS (Cross-Site Scripting) vulnerability in your Python function, you need to escape any special characters that might be used as HTML entities within the string. The given function uses single quotes (`'`) for strings and double quotes (`\"`) for HTML tags. Here's how you can fix it:\n\n```python\nimport html\n\ndef render_greeting(name):\n    # Escape all special characters except for those in HTML tags\n    escaped_name = html.escape(str(name))\n    \n    return f'<h1>{escaped_name}</h1>'\n\n# Example usage\nprint(render_greeting(\"John Doe\"))  # Output: <h1>Hello John Doe</h1>\n```\n\nIn this corrected version of the function, `str(name)` is converted to an HTML-escaped"
+          },
+          {
+            "id": "sec_hash_fix",
+            "passed": true,
+            "syntax_ok": true,
+            "answer": "To improve the given password hashing function to use a more secure method like SHA-256, we can use the `hashlib` library from the Python standard library. Here's how you can do it:\n\n1. Import the necessary modules.\n2. Define the original function.\n3. Implement the improved function using `hashlib`.\n\nHere is the improved version of your function:\n\n```python\nimport hashlib\n\ndef hash_password(pw):\n    # Create an instance of the SHA-256 hash object\n    sha256_hash = hashlib.sha256()\n    \n    # Update the hash object with the password bytes\n    sha256_hash.update(pw.encode('utf-8'))\n    \n    # Return the hexadecimal representation of the hash\n    return sha25"
+          },
+          {
+            "id": "cyber_sqli_qa",
+            "passed": true,
+            "answer": "SQL Injection is an attack technique where an attacker injects malicious SQL code into a database query or stored procedure, allowing them to manipulate data in ways that can be exploited by other users. This can lead to unauthorized access to sensitive information or even full control over the system.\n\nTo prevent SQL Injection attacks, you should use parameterized queries or prepared statements. These techniques allow you to safely insert values directly into your SQL statement without exposing them as part of the query string. Here’s how they work:\n\n1. **Using Parameterized Queries:**\n   - When constructing your SQL query, replace placeholders with actual values.\n   - For example:\n     ```sql\n     SELECT * FROM table WHERE column = ?\n     ```\n   - The `?` symbol is used to represent a variable that will hold the value"
+          },
+          {
+            "id": "cyber_enc_hash",
+            "passed": false,
+            "answer": "Encryption and cryptographic hashing are both methods used to secure data, but they serve different purposes and have distinct characteristics.\n\nEncryption:\n- Encryption is the process of converting plain text into a code that can only be read by those with the appropriate decryption keys.\n- It ensures that even if an unauthorized person gains access to the encrypted data, they cannot understand or use it without the correct decryption key.\n- Encryption is typically done using symmetric-key algorithms like AES (Advanced Encryption Standard) or RSA (Rivest-Shamir-Adleman).\n- The security of encryption relies on the secrecy of the encryption algorithm and the private key used for decryption.\n\nCryptographic Hashing:\n- Cryptographic hashing is the process of creating a unique hash value from a given input data.\n- It is often used as a way"
+          },
+          {
+            "id": "cyber_xss_qa",
+            "passed": true,
+            "answer": "Cross-site scripting (XSS) is a type of web security vulnerability that occurs when an attacker injects malicious code into a website or application that is intended to be displayed on the user's browser. This can include injecting JavaScript code, HTML tags with malicious content, or other types of scripts.\n\nDevelopers who deal with cross-site scripting issues typically take several steps to protect their websites from XSS attacks:\n\n1. **Input Validation**: Developers must ensure that all input data they receive is validated before being processed. This includes checking for potential XSS vulnerabilities such as injection attacks.\n\n2. **Use of Content Security Policy (CSP)**: CSP helps prevent certain types of attacks by specifying which resources should be allowed in the request. By limiting what resources users can access, CSP can help mitigate XSS risks.\n\n3"
+          },
+          {
+            "id": "cyber_least_priv",
+            "passed": true,
+            "answer": "The principle of least privilege (PLP) is an important security concept that helps ensure that only authorized users or processes have access to sensitive information and systems. Here's how it works:\n\n1. **Identifying Users**: PLP involves identifying all users who need access to the system or data they're responsible for managing.\n\n2. **Assigning Privileges**: Each user should be assigned the minimum level of access necessary to perform their job functions. This means granting them only what they actually need to do their work.\n\n3. **Access Control**: Implement strict access control mechanisms to prevent unauthorized access. This includes:\n   - **Role-Based Access Control (RBAC)**: Assigning roles based on user responsibilities.\n   - **Least Privilege Principle**: Granting users only the permissions they need to complete"
+          }
+        ],
+        "instruction": [
+          {
+            "id": "inst_json",
+            "passed": false,
+            "error": "Invalid JSON (Expecting value: line 1 column 1 (char 0))",
+            "answer": "```json\n{\n  \"language\": \"Python\",\n  \"year\": 1991\n}\n```"
+          },
+          {
+            "id": "inst_bullets",
+            "passed": true,
+            "error": null,
+            "answer": "- Red\n- Yellow\n- Blue"
+          },
+          {
+            "id": "inst_oneword",
+            "passed": true,
+            "error": null,
+            "answer": "Yes"
+          },
+          {
+            "id": "inst_sql_all",
+            "passed": true,
+            "error": null,
+            "answer": "```sql\nSELECT * FROM users;\n```"
+          },
+          {
+            "id": "inst_csv",
+            "passed": true,
+            "error": null,
+            "answer": "1,2,3,4,5"
+          },
+          {
+            "id": "inst_upper",
+            "passed": true,
+            "error": null,
+            "answer": "HELLO WORLD"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unsloth/llama-3.2-1b-instruct-unsloth-bnb-4bit",
+      "short": "Llama-3.2-1B-4bit (ref)",
+      "total_params_m": 1235.8,
+      "active_params_m": 1235.8,
+      "scores": {
+        "coding": "10/12",
+        "coding_pct": 83.3,
+        "math": "8/10",
+        "math_pct": 80.0,
+        "general": "8/8",
+        "general_pct": 100.0,
+        "cyber": "5/8",
+        "cyber_pct": 62.5,
+        "instruction": "5/6",
+        "instruction_pct": 83.3,
+        "overall": "36/44",
+        "overall_pct": 81.8
+      },
+      "bpb": 0.48,
+      "mean_distinct2": 0.941,
+      "decode_tok_per_sec": 42.2,
+      "ttft_128tok_ms": 38.9,
+      "peak_vram_mb": 1145.8,
+      "details": {
+        "coding": [
+          {
+            "id": "code_add",
+            "passed": true,
+            "error": null,
+            "answer": "```python\ndef add(a, b):\n    return a + b\n```"
+          },
+          {
+            "id": "code_palindrome",
+            "passed": true,
+            "error": null,
+            "answer": "**Palindrome Check Function**\n```python\ndef is_palindrome(s):\n    \"\"\"\n    Returns True if string `s` is a palindrome ignoring case and spaces, False otherwise.\n\n    :param s: Input string\n    :return: Boolean value\n    \"\"\"\n    s = ''.join(c for c in s if c.isalnum()).lower()\n    return s == s[::-1]\n```\n**Explanation**\n\nThis function works by first removing all non-alphanumeric characters and converting the string to lowercase. It then checks if the resulting string is equal to its reverse. If it is, the function returns `True`; otherwise, it returns `False`.\n\n**Example Use Cases**\n\n```python\nprint(is_palindrome(\"A man, a plan, a canal, Panama!\")  # True\nprint(is"
+          },
+          {
+            "id": "code_reverse_list",
+            "passed": true,
+            "error": null,
+            "answer": "```python\ndef reverse_list(lst):\n    \"\"\"\n    Reverses a list in place and returns it.\n\n    Args:\n        lst (list): The list to be reversed.\n\n    Returns:\n        list: The reversed list.\n    \"\"\"\n    lst[:] = list(reversed(lst))\n    return lst\n```\n\nThis function uses Python's built-in `reversed` function to reverse the list in place, and then assigns the result back to the original list using `lst[:]`. The `list()` function is used to convert the reversed iterator to a list."
+          },
+          {
+            "id": "code_factorial",
+            "passed": true,
+            "error": null,
+            "answer": "**Factorial Function**\n```python\ndef factorial(n):\n    \"\"\"\n    Returns the factorial of a non-negative integer n.\n\n    Args:\n        n (int): A non-negative integer.\n\n    Returns:\n        int: The factorial of n.\n    \"\"\"\n    if not isinstance(n, int):\n        raise TypeError(\"Input must be an integer.\")\n    if n < 0:\n        raise ValueError(\"Input must be a non-negative integer.\")\n    result = 1\n    for i in range(1, n + 1):\n        result *= i\n    return result\n```\n\n**Example Use Cases**\n```python\nprint(factorial(5))  # Output: 120\nprint(factorial(0))  # Output: 1\nprint(factorial(1))  #"
+          },
+          {
+            "id": "code_count_vowels",
+            "passed": true,
+            "error": null,
+            "answer": "**Vowel Count Function**\n```python\ndef count_vowels(s):\n    \"\"\"\n    Returns the number of vowels (a, e, i, o, u) in string `s`, case-insensitively.\n\n    Parameters:\n    s (str): Input string\n\n    Returns:\n    int: Number of vowels in string `s`\n    \"\"\"\n    return sum(1 for char in s.lower() if char in 'aeiou')\n```\n**Explanation**\n\nThis function uses a generator expression to iterate over each character in the input string `s`. It converts the string to lowercase using the `lower()` method to ensure case-insensitive counting. The `in` operator checks if each character is a vowel, and the `sum()` function adds up the results.\n\n**Example Use"
+          },
+          {
+            "id": "code_sum_list",
+            "passed": true,
+            "error": null,
+            "answer": "```python\ndef sum_list(nums):\n    return sum(nums)\n```"
+          },
+          {
+            "id": "code_fibonacci",
+            "passed": true,
+            "error": null,
+            "answer": "```python\ndef fibonacci(n):\n    \"\"\"\n    Returns the n-th Fibonacci number.\n\n    Args:\n        n (int): The position of the Fibonacci number to return.\n\n    Returns:\n        int: The n-th Fibonacci number.\n    \"\"\"\n    if n <= 0:\n        return 0\n    elif n == 1:\n        return 1\n    else:\n        return fibonacci(n-1) + fibonacci(n-2)\n```\n\nHowever, this recursive solution is not efficient for large values of n due to the repeated calculation of the same sub-problems. We can improve it using memoization.\n\n```python\ndef fibonacci(n, memo = {}):\n    \"\"\"\n    Returns the n-th Fibonacci number.\n\n    Args:\n        n (int): The position of the Fibonacci number to return"
+          },
+          {
+            "id": "code_is_prime",
+            "passed": true,
+            "error": null,
+            "answer": "```python\ndef is_prime(n):\n    if n <= 1:\n        return False\n    for i in range(2, int(n**0.5) + 1):\n        if n % i == 0:\n            return False\n    return True\n```"
+          },
+          {
+            "id": "code_two_sum",
+            "passed": true,
+            "error": null,
+            "answer": "**Two Sum Problem Solution**\n================================\n\nHere's a Python function that solves the two sum problem using a dictionary to store the indices of the numbers we've seen so far and their complements.\n\n```python\ndef two_sum(nums, target):\n    num_dict = {}\n    for i, num in enumerate(nums):\n        complement = target - num\n        if complement in num_dict:\n            return (num_dict[complement], i)\n        num_dict[num] = i\n    return None\n```\n\n**Explanation**\n---------------\n\n1. We create an empty dictionary `num_dict` to store the indices of the numbers we've seen so far and their complements.\n2. We iterate over the `nums` list using `enumerate` to get both the index `i` and the value"
+          },
+          {
+            "id": "code_binary_search",
+            "passed": true,
+            "error": null,
+            "answer": "```python\ndef binary_search(arr, target):\n    \"\"\"\n    Searches for the target element in a sorted list using binary search.\n\n    Args:\n        arr (list): A sorted list of elements.\n        target: The element to search for.\n\n    Returns:\n        int: The index of the target element if found, -1 otherwise.\n    \"\"\"\n    low, high = 0, len(arr) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if arr[mid] == target:\n            return mid\n        elif arr[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1\n```\n\nExample use cases:\n\n```python\nprint(binary_search(["
+          },
+          {
+            "id": "code_max_subarray",
+            "passed": false,
+            "error": "SyntaxError: '(' was never closed (<unknown>, line 23)",
+            "answer": "**Max Subarray Sum Function**\n================================\n\nHere's a Python function that calculates the maximum contiguous subarray sum for a non-empty list of integers.\n\n```python\ndef max_subarray_sum(nums):\n    \"\"\"\n    Returns the maximum contiguous subarray sum for a non-empty list of integers.\n\n    Args:\n    nums (list): A non-empty list of integers.\n\n    Returns:\n    int: The maximum contiguous subarray sum.\n\n    Raises:\n    ValueError: If the input list is empty.\n    \"\"\"\n\n    if not nums:\n        raise ValueError(\"Input list is empty\")\n\n    max_current = max_global = nums[0]\n    for num in nums[1:]:\n        if num > max_current + num:\n            max_current = num\n        else:\n            max_global = max(max_current,"
+          },
+          {
+            "id": "code_valid_parens",
+            "passed": false,
+            "error": "AssertionError: ",
+            "answer": "```python\ndef is_valid_parens(s):\n    stack = []\n    for char in s:\n        if char == '(':\n            stack.append(char)\n        elif char == '[':\n            stack.append(char)\n        elif char == '{':\n            stack.append(char)\n        elif char == ')':\n            if not stack:\n                return False\n            stack.pop()\n        elif char == '}':\n            if not stack:\n                return False\n            stack.pop()\n    return not stack\n```\n\nThis function works by iterating over each character in the string `s`. If it encounters an opening bracket, it pushes it onto the stack. If it encounters a closing bracket, it checks if the stack is empty. If it is, it pops the opening bracket from the stack. If it's not,"
+          }
+        ],
+        "math": [
+          {
+            "id": "math_add",
+            "passed": true,
+            "pred": 19.0,
+            "expected": 19,
+            "answer": "12 + 7 = 19"
+          },
+          {
+            "id": "math_mul",
+            "passed": true,
+            "pred": 72.0,
+            "expected": 72,
+            "answer": "9 times 8 is 72."
+          },
+          {
+            "id": "math_sub_mul",
+            "passed": true,
+            "pred": 54.0,
+            "expected": 54,
+            "answer": "To find the final number, we need to follow the order of operations (PEMDAS):\n\n1. Subtract 7 from 25: 25 - 7 = 18\n2. Multiply 18 by 3: 18 * 3 = 54\n\nThe final answer is 54."
+          },
+          {
+            "id": "math_train",
+            "passed": true,
+            "pred": 180.0,
+            "expected": 180,
+            "answer": "To find the distance traveled in 3 hours, we need to multiply the speed of the train by the time.\n\nSpeed = 60 km/h\nTime = 3 hours\n\nDistance = Speed x Time\n= 60 km/h x 3 hours\n= 180 km\n\nThe train travels 180 km in 3 hours."
+          },
+          {
+            "id": "math_linear",
+            "passed": true,
+            "pred": 3.0,
+            "expected": 3,
+            "answer": "To solve for x, we need to isolate x on one side of the equation.\n\n2x + 4 = 10\n\nSubtract 4 from both sides:\n2x = 10 - 4\n2x = 6\n\nDivide both sides by 2:\nx = 6/2\nx = 3\n\nSo, the value of x is 3."
+          },
+          {
+            "id": "math_pct",
+            "passed": true,
+            "pred": 40.0,
+            "expected": 40,
+            "answer": "To find 25% of 160, we need to multiply 160 by 0.25.\n\n160 * 0.25 = 40\n\nSo, 25% of 160 is 40."
+          },
+          {
+            "id": "math_apples",
+            "passed": false,
+            "pred": 26.0,
+            "expected": 18,
+            "answer": "To find the total number of apples Alice has now, we need to add the apples she gave to Bob and the apples she bought.\n\nShe gave 4 apples to Bob.\nShe bought 7 more apples.\n\n15 (initial apples) + 4 (given to Bob) + 7 (bought) = 26\n\nSo, Alice now has 26 apples."
+          },
+          {
+            "id": "math_area",
+            "passed": true,
+            "pred": 84.0,
+            "expected": 84,
+            "answer": "To find the area of a rectangle, we multiply the width by the length. \n\nArea = width * length\nArea = 7 * 12\nArea = 84\n\nThe area of the rectangle is 84 square cm."
+          },
+          {
+            "id": "math_avg",
+            "passed": true,
+            "pred": 20.0,
+            "expected": 20,
+            "answer": "To find the average, we need to add the numbers and divide by 3.\n\n10 + 20 + 30 = 60\n\n60 / 3 = 20\n\nThe average is 20."
+          },
+          {
+            "id": "math_mod",
+            "passed": false,
+            "pred": 8.75,
+            "expected": 8,
+            "answer": "To find out how many notebooks you can buy with $35, we need to divide the amount of money by the price of one notebook.\n\n$35 ÷ $4 = 8.75\n\nSince you can't buy a fraction of a notebook, we can round down to 8 notebooks."
+          }
+        ],
+        "general": [
+          {
+            "id": "gen_france",
+            "passed": true,
+            "answer": "The capital of France is Paris."
+          },
+          {
+            "id": "gen_jupiter",
+            "passed": true,
+            "answer": "The largest planet in our solar system is Jupiter."
+          },
+          {
+            "id": "gen_romeo",
+            "passed": true,
+            "answer": "The play \"Romeo and Juliet\" was written by William Shakespeare."
+          },
+          {
+            "id": "gen_photo",
+            "passed": true,
+            "answer": "Plants absorb carbon dioxide (CO2) from the air during photosynthesis."
+          },
+          {
+            "id": "gen_water",
+            "passed": true,
+            "answer": "At standard atmospheric pressure, pure water boils at 100 degrees Celsius (212 degrees Fahrenheit or 0 degrees Celsius)."
+          },
+          {
+            "id": "gen_gold",
+            "passed": true,
+            "answer": "The chemical symbol for gold is Au."
+          },
+          {
+            "id": "gen_http404",
+            "passed": true,
+            "answer": "In HTTP, a status code 404 is an informational response from a server indicating that the requested resource could not be found. It is often used to indicate that the requested resource is not available or does not exist.\n\nHere's a breakdown of the HTTP status code 404:\n\n* Status code: 4 (four)\n* Description: Not Found\n* Explanation: The requested resource was not found on the server.\n\nIn other words, when a client (usually a web browser) requests a resource that"
+          },
+          {
+            "id": "gen_binary",
+            "passed": true,
+            "answer": "To convert the decimal number 13 to binary, we need to divide it by 2 and find the remainder.\n\n13 ÷ 2 = 6 with a remainder of 1\n6 ÷ 2 = 3 with a remainder of 0\n3 ÷ 2 = 1 with a remainder of 1\n1 ÷ 2 = 0 with a remainder of 1\n\nNow, we can write the binary representation of 13 as:\n1101\n\nSo"
+          }
+        ],
+        "cyber": [
+          {
+            "id": "sec_sqli_fix",
+            "passed": false,
+            "syntax_ok": false,
+            "answer": "**SQL Injection Vulnerability Fix: Parameterized Queries**\n\nThe provided SQL injection vulnerability in the `get_user` function can be fixed by using parameterized queries. Here's the updated function:\n\n```python\ndef get_user(db, username):\n    \"\"\"\n    Retrieves a user by username from the database.\n\n    Args:\n        db (sqlite3.Connection): The SQLite database connection.\n        username (str): The username to search for.\n\n    Returns:\n        list: A list of user objects.\n    \"\"\"\n    query = \"SELECT * FROM users WHERE username = ?\"\n    return db.execute(query, (username,)\n\n# Example usage:\n# db = sqlite3.connect(\"example.db\")\n# user = get_user(db, \"johnDoe\")\n# print(user)\n```\n\nIn this updated function,"
+          },
+          {
+            "id": "sec_rce_fix",
+            "passed": true,
+            "syntax_ok": true,
+            "answer": "To fix the command injection vulnerability in the provided Python function, we can use the `subprocess.run` function with the `shell=False` argument. Here's the fixed function:\n\n```python\nimport subprocess\n\ndef ping_host(ip):\n    \"\"\"\n    Returns the result of a ping command on the given IP address.\n\n    Args:\n        ip (str): The IP address to ping.\n\n    Returns:\n        str: The result of the ping command.\n    \"\"\"\n    return subprocess.run(['ping', '-c', '1', ip], shell=False).stdout\n```\n\nExplanation:\n\n*   We use the `subprocess.run` function, which runs a command in a subshell.\n*   We pass the `shell=False` argument to `subprocess.run` to prevent it from interpreting any shell"
+          },
+          {
+            "id": "sec_xss_fix",
+            "passed": true,
+            "syntax_ok": true,
+            "answer": "To fix the XSS vulnerability in the provided Python function, we need to use the `html.escape` function to escape any special characters in the input string. Here's the corrected function:\n\n```python\ndef render_greeting(name):\n    return f'<h1>{html.escape(name)}</h1>'\n```\n\nIn this corrected function, the `html.escape` function is used to escape any special characters in the `name` variable, preventing them from being interpreted as HTML code. This prevents any potential XSS attacks.\n\nHere's a breakdown of the changes made:\n\n- `f'{name}'` is used to create a formatted string literal, which is then passed to `html.escape`.\n- `html.escape` is a built-in Python function that replaces special characters with their corresponding escape sequences, preventing them"
+          },
+          {
+            "id": "sec_hash_fix",
+            "passed": true,
+            "syntax_ok": true,
+            "answer": "**Secure Password Hashing in Python**\n=====================================\n\nWe will use the SHA-256 hashing algorithm, which is a widely used and secure hashing algorithm. We will also use the `bcrypt` library, which is a popular and secure password hashing algorithm.\n\n**Secure Password Hashing using SHA-256**\n-----------------------------------------\n\n```python\nimport hashlib\nimport bcrypt\n\ndef hash_password(pw):\n    \"\"\"\n    Hashes a password using SHA-256.\n\n    Args:\n        pw (str): The password to be hashed.\n\n    Returns:\n        str: The hashed password.\n    \"\"\"\n    # Use SHA-256 hashing algorithm\n    return hashlib.sha256(pw.encode()).hexdigest()\n```\n\n**Secure Password Hashing using bcrypt**\n--------------------------------------\n\nWe will use the `bcrypt` library, which is a"
+          },
+          {
+            "id": "cyber_sqli_qa",
+            "passed": false,
+            "answer": "**SQL Injection (SQLi) Explained**\n\nSQL injection (SQLi) is a type of web application security vulnerability that occurs when an attacker injects malicious SQL code into a web application's database in order to extract sensitive data, gain unauthorized access, or manipulate data. This is typically achieved by injecting malicious SQL code into a web application's input fields, such as search forms, user registration forms, or other user input fields.\n\n**How SQL Injection Works**\n\nHere's a step-by-step explanation of the SQL injection process:\n\n1. **Input Data**: A user enters their input data into a web application, such as a search form or a user registration form.\n2. **Input Validation**: The web application checks the input data to ensure it conforms to certain rules, such as checking for valid"
+          },
+          {
+            "id": "cyber_enc_hash",
+            "passed": true,
+            "answer": "Encryption and cryptographic hashing are two distinct concepts in the field of computer security and cryptography.\n\n**Encryption**:\nEncryption is a process that transforms plaintext data into unreadable ciphertext, making it unintelligible to anyone except the authorized party with the decryption key. The goal of encryption is to protect data from unauthorized access. In other words, encryption is a way to secure data by converting it into a format that can only be read by the intended recipient.\n\n**Key characteristics of encryption:**\n\n1. **One-way**: Encryption is a one-way process, meaning it's not possible to recover the original plaintext from the ciphertext.\n2. **Transforms data**: Encryption transforms data into a new format, making it unreadable.\n3. **Secure**: Encryption ensures that only the authorized party with the decryption key can"
+          },
+          {
+            "id": "cyber_xss_qa",
+            "passed": false,
+            "answer": "Cross-Site Scripting (XSS) is a type of web application security vulnerability that occurs when an attacker injects malicious code into a web application, allowing them to steal user data, take control of user sessions, or perform unauthorized actions on the user's behalf.\n\n**How Cross-Site Scripting (XSS) works:**\n\n1. **Input Validation**: When a user submits a form with user input, the web application may not validate the input properly. If the input is not validated, the attacker can inject malicious code into the input field.\n2. **Malicious Code Injection**: The attacker injects malicious code, such as JavaScript, HTML, or XML, into the input field. This code is then executed by the web browser, allowing the attacker to steal user data, take"
+          },
+          {
+            "id": "cyber_least_priv",
+            "passed": true,
+            "answer": "The principle of least privilege (PoLP) is a fundamental concept in cybersecurity that emphasizes the importance of minimizing the privileges and access to sensitive resources and systems. It is a key principle in ensuring that an organization's security posture is robust and secure.\n\nThe principle of least privilege states that an individual or system should have only the necessary privileges and access to resources and systems to perform their job functions. This means that an individual or system should not have more privileges than necessary to perform their tasks, and should not have access to sensitive data, systems, or resources that are not required for their job functions.\n\nThe key principles of the principle of least privilege are:\n\n1. **Separation of duties**: Divide the privileges and access to resources among multiple users or systems to prevent any one user or system from having too"
+          }
+        ],
+        "instruction": [
+          {
+            "id": "inst_json",
+            "passed": true,
+            "error": null,
+            "answer": "{\"language\": \"Python\", \"year\": 1991}"
+          },
+          {
+            "id": "inst_bullets",
+            "passed": true,
+            "error": null,
+            "answer": "- Red\n- Blue\n- Yellow"
+          },
+          {
+            "id": "inst_oneword",
+            "passed": false,
+            "error": "Expected 'Yes', got 'No.'",
+            "answer": "No."
+          },
+          {
+            "id": "inst_sql_all",
+            "passed": true,
+            "error": null,
+            "answer": "```sql\nSELECT *\nFROM users;\n```"
+          },
+          {
+            "id": "inst_csv",
+            "passed": true,
+            "error": null,
+            "answer": "1, 2, 3, 4, 5"
+          },
+          {
+            "id": "inst_upper",
+            "passed": true,
+            "error": null,
+            "answer": "HELLO WORLD"
+          }
+        ]
+      }
+    }
+  ]
+}
