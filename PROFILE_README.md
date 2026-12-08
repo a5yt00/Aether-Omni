@@ -1,139 +1,146 @@
 <p align="center">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=28&duration=4000&pause=1000&color=00FF41&center=true&vCenter=true&multiline=true&repeat=true&width=700&height=100&lines=%24+whoami;a5yt00+%7C+Security+Researcher+%26+AI+Engineer" alt="Typing SVG" />
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:00FF41,50:0080FF,100:8000FF&height=200&section=header&text=a5yt00&fontSize=70&fontColor=ffffff&animation=twinkling&fontAlignY=35" width="100%" alt="Header Wave"/>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Focus-Offensive_Security-red?style=for-the-badge&logo=hackaday&logoColor=white" alt="Security"/>
-  <img src="https://img.shields.io/badge/Focus-AI%2FML_Engineering-blueviolet?style=for-the-badge&logo=pytorch&logoColor=white" alt="AI/ML"/>
-  <img src="https://img.shields.io/badge/Focus-LLM_Security-orange?style=for-the-badge&logo=openai&logoColor=white" alt="LLM Security"/>
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=28&duration=3000&pause=1000&color=00FF41&center=true&vCenter=true&multiline=true&repeat=true&width=800&height=110&lines=%24+whoami;a5yt00+%7C+AI%2FML+Architect+%26+Security+Researcher;Building+From-Scratch+LLMs+%26+Offensive+Security+Tools;Red+Teaming+%7C+SPECTRA+%7C+Multi-Agent+Systems" alt="Typing SVG" />
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Focus-AI%2FML_Architect-blueviolet?style=for-the-badge&logo=pytorch&logoColor=white" alt="AI/ML Architect"/>
+  <img src="https://img.shields.io/badge/Focus-Offensive_Security-red?style=for-the-badge&logo=kalilinux&logoColor=white" alt="Offensive Security"/>
+  <img src="https://img.shields.io/badge/Focus-SPECTRA_Security-purple?style=for-the-badge&logo=hackaday&logoColor=white" alt="SPECTRA Security"/>
+  <img src="https://img.shields.io/badge/Focus-Multi--Agent_Systems-00C7B7?style=for-the-badge&logo=docker&logoColor=white" alt="Multi-Agent Systems"/>
 </p>
 
 <p align="center">
   <a href="https://github.com/a5yt00?tab=followers">
     <img src="https://img.shields.io/github/followers/a5yt00?label=Followers&style=social" alt="GitHub Followers"/>
   </a>
-  <img src="https://komarev.com/ghpvc/?username=a5yt00&color=blueviolet&style=flat-square&label=Profile+Views" alt="Profile Views"/>
+  <img src="https://komarev.com/ghpvc/?username=a5yt00&color=00FF41&style=flat-square&label=Profile+Views" alt="Profile Views"/>
 </p>
 
 ---
 
-## `> cat /etc/about_me`
+## ⚡ `cat /etc/developer_profile.yml`
 
 ```yaml
-name: Antony
-alias: a5yt00
-role: Security Researcher & AI/ML Engineer
-domains:
-  - Offensive Security & Red Teaming
-  - LLM Architecture & Training (from scratch)
-  - LLM Security & Adversarial AI
-  - Android Security Auditing
-  - Bug Bounty & Vulnerability Research
-  - Algorithmic Trading Systems
-currently_building:
-  - Aether-Omni-2: A 1.5B parameter LLM trained from scratch on free GPUs
-  - KMTS: Multi-agent algorithmic trading with local deep learning
-  - LLM-Security-Labs: OWASP-based red teaming environment for LLMs
+identity:
+  name: Antony
+  handle: a5yt00
+  role: AI/ML Architect & Security Researcher
+  specialization: From-Scratch Transformer Design, SPECTRA Framework, LLM Red Teaming
+
+core_pillars:
+  - 🧠 Large Language Models: Architecture design (MLA, MoE, MTP), custom tokenizers, zero-cost GPU training
+  - 🔮 SPECTRA: Automated threat intelligence, spectral analysis & security monitoring
+  - 🔴 Offensive Security: OWASP LLM Top 10 (2025), red teaming, exploit PoCs, APK reverse engineering
+  - 📈 Autonomous Systems: Multi-agent algorithmic trading, Swarm Debate consensus, local deep learning
+  - 🛠️ Developer Tooling: Terminal AI coding assistants, speech recognition CLIs, cloud tunnels
+
+current_status:
+  training: Aether-Omni (1.5B/250M Omnimodal LLM from scratch on free GPUs)
+  developing: SPECTRA Security & Threat Intelligence Engine
+  building: KMTS (Production multi-agent trading system) & LLM-Security-Labs
 ```
 
 ---
 
-## 🛡️ Featured Projects
+## 🚀 Featured Showcase Projects
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
-### 🧠 [Aether-Omni-2](https://github.com/a5yt00/Aether-Omni)
-**From-scratch LLM architecture — 250M & 1.5B models**
+### 🧠 [Aether-Omni](https://github.com/a5yt00/Aether-Omni)
+**Next-Gen Omnimodal LLM (1.5B / 250M) — Built from Scratch**
 
-A next-gen transformer combining Multi-Head Latent Attention, Sparse MoE, and Multi-Token Prediction. Trained entirely on free-tier GPUs (Colab T4 / Kaggle T4×2).
+Custom transformer architecture combining Multi-Head Latent Attention (MLA), SwiGLU Mixture-of-Experts (MoE), and Multi-Token Prediction (MTP). Trained entirely on free-tier GPUs.
 
-`Python` `PyTorch` `HuggingFace` `CUDA`
+`Python` `PyTorch` `CUDA` `HuggingFace` `Tokenizers`
 
-- 🔬 Custom MLA achieving 4-5× KV-cache compression
-- ⚡ Speculative decoding via MTP draft heads
-- 📄 30+ page architecture specification paper
-- 🧪 Custom 6-axis benchmark suite
+- 🔬 **4–5.3× KV-Cache Compression** via low-dim latent attention
+- ⚡ **Native Speculative Decoding** via MTP `x_{t+2}` draft heads (1.35× speedup)
+- 📄 **30+ Page Paper** with VRAM scaling proofs & deployment blueprints
+- 🧪 **6-Axis Benchmark Suite** measuring perplexity, code gen, and gating entropy
 
 </td>
+<td width="50%" valign="top">
+
+### 🔮 [SPECTRA](https://github.com/a5yt00)
+**Automated Threat Intelligence & Spectral Security Engine**
+
+Comprehensive security framework for real-time threat monitoring, vulnerability analysis, and automated spectral log audit workflows.
+
+`Python` `TypeScript` `Security` `Docker` `FastAPI`
+
+- 🔍 **Real-time Threat Monitoring** & spectral analysis engine
+- 🛡️ **Automated Vulnerability Detection** & log aggregation
+- ⚡ **FastAPI High-Throughput REST Middleware**
+- 🐳 **Isolated Docker Service Mesh** deployment
+
+</td>
+</tr>
+<tr>
 <td width="50%" valign="top">
 
 ### 📈 [KMTS](https://github.com/a5yt00/KMTS)
-**Multi-Agent Algorithmic Trading Platform**
+**Production Multi-Agent Algorithmic Trading Platform**
 
-Production-ready trading system coordinating autonomous agents (Quant, Risk, Trader, Sentiment) via Swarm Debate consensus with local deep learning inference.
+Autonomous trading engine orchestrating multi-agent consensus (Quant, Risk, Trader, Sentiment) using Swarm Debate with local deep learning model inference.
 
-`TypeScript` `Python` `PyTorch` `Docker`
+`TypeScript` `Python` `PyTorch` `Docker` `Node.js`
 
-- 🤖 Multi-agent architecture with LLM orchestration
-- 📊 Kronos Financial Foundation Model (local inference)
-- 🔗 Fyers broker API integration
-- 🐳 Multi-container Docker deployment
+- 🤖 **Autonomous Multi-Agent Swarm** with LLM orchestration
+- 📊 **Tsinghua Kronos DL Model** for high-frequency price prediction
+- 🔗 **Fyers Broker API** real-time execution & risk limits
+- 🐳 **Multi-Container Architecture** with custom Node.js LLM proxy
 
 </td>
-</tr>
-<tr>
 <td width="50%" valign="top">
 
 ### 🔴 [LLM-Security-Labs](https://github.com/a5yt00/LLM-Security-Labs)
-**Interactive Red Teaming for LLMs — OWASP Top 10**
+**Interactive Red Teaming Environment — OWASP LLM Top 10**
 
-7 hands-on security labs based on OWASP Top 10 for LLMs (2025). Streamlit frontend + Colab GPU backend with FastAPI, ChromaDB, and Ollama.
+Hands-on security laboratory featuring 7 interactive attack & defense modules covering the updated OWASP Top 10 for LLMs (2025).
 
-`Python` `Jupyter` `Streamlit` `FastAPI`
+`Python` `Streamlit` `FastAPI` `ChromaDB` `Ollama` `Colab`
 
-- 🎯 7 OWASP-based attack/defense labs
-- 🧪 Prompt injection, jailbreaking, data poisoning
-- 🖥️ Interactive Streamlit UI
-- ☁️ Free GPU backend via Google Colab
-
-</td>
-<td width="50%" valign="top">
-
-### 💻 [OpenCodeCLI](https://github.com/a5yt00/OpenCodeCLI)
-**Open-Source AI Coding Assistant — Zero Cost**
-
-Terminal-based AI coding agent powered by free Colab-hosted LLMs (Qwen 2.5 Coder) with Cloudflare Tunnel connectivity.
-
-`TypeScript` `Python` `Node.js`
-
-- 🤖 File editing, shell execution, sub-agent delegation
-- 🔧 Custom skills loading & session persistence
-- ☁️ Free GPU via Colab + Cloudflare Tunnels
-- 🔌 OpenAI-compatible API endpoint
+- 🎯 **7 Interactive Labs**: Prompt injection, RAG poisoning, model theft, etc.
+- 💻 **Streamlit Frontend + Colab GPU Backend** over Cloudflare Tunnels
+- 🛡️ **Defensive Remediation Guides** with hands-on fix verification
+- 📚 Includes full lab manual & technical reference guide
 
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
 
-### 📱 [Android00](https://github.com/a5yt00/Android00)
-**Android Security Auditing Framework**
+### 💻 [OpenCodeCLI](https://github.com/a5yt00/OpenCodeCLI)
+**Zero-Cost AI Coding Assistant CLI**
 
-Python-based security auditing toolkit for analyzing Android applications with automated script generation and comprehensive testing.
+Terminal-based AI pair programmer powered by open-source LLMs (Qwen 2.5 Coder) hosted on free Google Colab GPUs.
 
-`Python` `Shell`
+`TypeScript` `Node.js` `Python` `Cloudflare Tunnels`
 
-- 🔍 Automated security audit scripts
-- 📋 Structured test suites
-- 🛠️ Script generator for audit workflows
-- 📝 Detailed analysis documentation
+- 🤖 **Agentic Capabilities**: File editing, shell execution, sub-agents
+- ⚡ **OpenAI-Compatible Endpoint** via Cloudflare Tunnels
+- 💾 **Session Memory Persistence** & custom skill loading
+- 🆓 100% free operation using Colab T4 GPU backend
 
 </td>
 <td width="50%" valign="top">
 
-### 🐛 [Bug-poc](https://github.com/a5yt00/Bug-poc) / [bug-2-v01](https://github.com/a5yt00/bug-2-v01)
-**Security Vulnerability PoCs**
+### 📱 [Android00](https://github.com/a5yt00/Android00)
+**Android Application Security Auditing Framework**
 
-Proof-of-concept exploits for web application vulnerabilities including CORS misconfiguration and authenticated endpoint exposure.
+Python toolkit for static and dynamic vulnerability analysis of Android applications (APKs), featuring automated script generation.
 
-`HTML` `JavaScript`
+`Python` `Bash` `Android Security`
 
-- 🎯 CORS arbitrary origin reflection PoC
-- 🔓 Authenticated API endpoint exposure
-- 🚀 Vercel/Netlify one-click deploy
-- 📝 Detailed reproduction steps
+- 🔍 Automated APK decompilation & manifest security auditing
+- 🛠️ Dynamic script generator (`gen_scripts.py`) for custom audit flows
+- 📋 Structured vulnerability test suites & compliance checklists
 
 </td>
 </tr>
@@ -141,122 +148,70 @@ Proof-of-concept exploits for web application vulnerabilities including CORS mis
 
 ---
 
-## 🧰 Tech Arsenal
-
-<details>
-<summary><b>🔐 Security & Red Teaming</b></summary>
-<br>
-
-![Kali](https://img.shields.io/badge/Kali_Linux-557C94?style=flat-square&logo=kalilinux&logoColor=white)
-![Burp Suite](https://img.shields.io/badge/Burp_Suite-FF6633?style=flat-square&logo=hackthebox&logoColor=white)
-![OWASP](https://img.shields.io/badge/OWASP-000000?style=flat-square&logo=owasp&logoColor=white)
-![Metasploit](https://img.shields.io/badge/Metasploit-2596BE?style=flat-square&logo=metasploit&logoColor=white)
-![Wireshark](https://img.shields.io/badge/Wireshark-1679A7?style=flat-square&logo=wireshark&logoColor=white)
-![Nmap](https://img.shields.io/badge/Nmap-4B275F?style=flat-square)
-
-</details>
-
-<details>
-<summary><b>🤖 AI / ML / Deep Learning</b></summary>
-<br>
-
-![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)
-![HuggingFace](https://img.shields.io/badge/🤗_HuggingFace-FFD21E?style=flat-square)
-![CUDA](https://img.shields.io/badge/CUDA-76B900?style=flat-square&logo=nvidia&logoColor=white)
-![Jupyter](https://img.shields.io/badge/Jupyter-F37626?style=flat-square&logo=jupyter&logoColor=white)
-![Ollama](https://img.shields.io/badge/Ollama-000000?style=flat-square)
-![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
-
-</details>
-
-<details>
-<summary><b>👨‍💻 Languages & Frameworks</b></summary>
-<br>
-
-![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white)
-![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white)
-![Bash](https://img.shields.io/badge/Bash-4EAA25?style=flat-square&logo=gnubash&logoColor=white)
-![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=nodedotjs&logoColor=white)
-
-</details>
-
-<details>
-<summary><b>🛠️ DevOps & Infrastructure</b></summary>
-<br>
-
-![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
-![Git](https://img.shields.io/badge/Git-F05032?style=flat-square&logo=git&logoColor=white)
-![Linux](https://img.shields.io/badge/Linux-FCC624?style=flat-square&logo=linux&logoColor=black)
-![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white)
-![Cloudflare](https://img.shields.io/badge/Cloudflare-F38020?style=flat-square&logo=cloudflare&logoColor=white)
-![Google Colab](https://img.shields.io/badge/Google_Colab-F9AB00?style=flat-square&logo=googlecolab&logoColor=white)
-
-</details>
-
----
-
-## 📊 GitHub Stats
+## 🛠️ Tech Arsenal & Skill Icons
 
 <p align="center">
-  <img src="https://github-readme-stats.vercel.app/api?username=a5yt00&show_icons=true&theme=radical&hide_border=true&bg_color=0D1117&title_color=00FF41&icon_color=00FF41&text_color=C9D1D9&rank_icon=github" alt="GitHub Stats" width="49%"/>
-  <img src="https://github-readme-streak-stats.herokuapp.com/?user=a5yt00&theme=radical&hide_border=true&background=0D1117&ring=00FF41&fire=FF6B6B&currStreakLabel=00FF41" alt="GitHub Streak" width="49%"/>
-</p>
-
-<p align="center">
-  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=a5yt00&layout=compact&theme=radical&hide_border=true&bg_color=0D1117&title_color=00FF41&text_color=C9D1D9&langs_count=8" alt="Top Languages" width="40%"/>
+  <a href="https://skillicons.dev">
+    <img src="https://skillicons.dev/icons?i=python,ts,js,cpp,pytorch,docker,linux,bash,fastapi,git,github,vscode,html,css,tailwind,postgres,sqlite&perline=9" alt="Skills Icons" />
+  </a>
 </p>
 
 ---
 
-## 🎯 Core Competencies
+## 🐍 GitHub Contribution Snake Animation
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/a5yt00/a5yt00/output/github-contribution-grid-snake-dark.svg" alt="Snake Animation" width="100%"/>
+</p>
+
+---
+
+## 📊 GitHub Analytics (SPECTRA Theme)
+
+<p align="center">
+  <img src="https://github-readme-stats.vercel.app/api?username=a5yt00&show_icons=true&theme=spectra&hide_border=true&title_color=00FF41&icon_color=00FF41&text_color=C9D1D9&rank_icon=github" alt="GitHub Stats (Spectra)" width="49%"/>
+  <img src="https://github-readme-streak-stats.herokuapp.com/?user=a5yt00&theme=spectra&hide_border=true&ring=00FF41&fire=FF6B6B&currStreakLabel=00FF41" alt="GitHub Streak (Spectra)" width="49%"/>
+</p>
+
+<p align="center">
+  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=a5yt00&layout=compact&theme=spectra&hide_border=true&title_color=00FF41&text_color=C9D1D9&langs_count=8" alt="Top Languages (Spectra)" width="45%"/>
+</p>
+
+---
+
+## 🎯 Skill Competency Matrix
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│  OFFENSIVE SECURITY                                             │
-│  ████████████████████████████████████████████████░░  96%        │
-│  Red Teaming · Penetration Testing · Bug Bounty · OWASP        │
-│                                                                 │
-│  AI / ML ENGINEERING                                            │
-│  ██████████████████████████████████████████████░░░░  92%        │
-│  LLM Architecture · PyTorch · Training · Inference              │
-│                                                                 │
-│  LLM SECURITY                                                   │
-│  ██████████████████████████████████████████████████  100%       │
-│  Prompt Injection · Jailbreaking · Data Poisoning · Defense     │
-│                                                                 │
-│  FULL-STACK DEVELOPMENT                                         │
-│  ████████████████████████████████████████░░░░░░░░░░  80%        │
-│  TypeScript · Python · Node.js · React · FastAPI                │
-│                                                                 │
-│  MOBILE SECURITY                                                │
-│  ██████████████████████████████████████░░░░░░░░░░░░  76%        │
-│  Android Auditing · APK Analysis · Reverse Engineering          │
-└─────────────────────────────────────────────────────────────────┘
+OFFENSIVE SECURITY & SPECTRA THREAT ANALYSIS
+████████████████████████████████████████████████░░  96%
+
+LLM ARCHITECTURE & TRANSFORMER DESIGN (FROM SCRATCH)
+██████████████████████████████████████████████░░░░  92%
+
+LLM SECURITY & ADVERSARIAL PROMPT INJECTION
+██████████████████████████████████████████████████  100%
+
+MULTI-AGENT SYSTEMS & SWARM CONSENSUS
+████████████████████████████████████████████░░░░░░  88%
+
+FULL-STACK TYPESCRIPT / PYTHON / DOCKER DEVELOPMENT
+████████████████████████████████████████░░░░░░░░░░  82%
 ```
 
 ---
 
-## 🏆 Highlights
+## 📄 Publications & Writing
 
-| Achievement | Details |
-|:---|:---|
-| 🧠 **Built a 1.5B LLM from scratch** | Designed and trained Aether-Omni-2 with MLA, MoE, and MTP on free-tier GPUs |
-| 🔴 **OWASP LLM Red Team Labs** | Created 7 interactive hands-on labs for LLM security training |
-| 📈 **Algorithmic Trading Platform** | Built multi-agent trading system with local deep learning inference |
-| 🐛 **Vulnerability Research** | Discovered and documented CORS misconfiguration vulnerabilities |
-| 🤖 **Open-Source AI Tools** | Built zero-cost AI coding assistant with Colab GPU backend |
-| 📄 **Research & Publication** | Authored 30+ page architecture specification paper with 37 references |
+- 📄 **[Aether-Omni Architecture Specification Paper](https://github.com/a5yt00/Aether-Omni/blob/main/paper.md)** — 30+ page deep dive into Multi-Head Latent Attention, Node-Bound MoE, and VRAM budget scaling (37 references).
+- 📚 **[LLM Security Labs Manual](https://github.com/a5yt00/LLM-Security-Labs/blob/main/LAB_MANUAL.md)** — Comprehensive guide to red-teaming LLMs against OWASP 2025 vulnerabilities.
 
 ---
 
 <p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=6,11,20&height=100&section=footer&animation=twinkling" width="100%"/>
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:00FF41,50:0080FF,100:8000FF&height=120&section=footer&animation=twinkling" width="100%" alt="Footer Wave"/>
 </p>
 
 <p align="center">
-  <sub>💀 <em>"The quieter you become, the more you can hear."</em> — Kali Linux</sub>
+  <sub>💀 <em>"The quieter you become, the more you can hear."</em> — Kali Linux</sub><br/>
+  <sub>© 2026 a5yt00 · Built for high performance & security</sub>
 </p>
