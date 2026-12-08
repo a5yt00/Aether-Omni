@@ -31,10 +31,21 @@ COLAB_JOB = os.path.join(HERE, "colab_prep_job.py")
 COLAB_LOG = os.path.join(HERE, "colab_prep.log")
 
 
-def check_hf_state(hf_repo: str):
+def get_hf_token():
     token = os.environ.get("HF_TOKEN")
+    if token:
+        return token
+    try:
+        from huggingface_hub import get_token
+        return get_token()
+    except Exception:
+        return None
+
+
+def check_hf_state(hf_repo: str):
+    token = get_hf_token()
     if not token:
-        return {"ok": False, "reason": "HF_TOKEN env var not set"}
+        return {"ok": False, "reason": "HF_TOKEN not set in env or ~/.cache/huggingface/token"}
     try:
         from huggingface_hub import HfApi
         api = HfApi(token=token)
@@ -84,8 +95,9 @@ def manage_colab_prep(hf_repo: str, status_only: bool, dry_run: bool):
         return
     if status_only:
         return
-    if not os.environ.get("HF_TOKEN"):
-        print("[SETUP NEEDED] Set $env:HF_TOKEN before launching Colab prep via CLI.")
+    hf_token = get_hf_token()
+    if not hf_token:
+        print("[SETUP NEEDED] Run `hf auth login` (or set User env HF_TOKEN) before launching Colab prep.")
         return
 
     cmd = [
@@ -96,7 +108,7 @@ def manage_colab_prep(hf_repo: str, status_only: bool, dry_run: bool):
         "--timeout",
         "0",
         "--env",
-        f"HF_TOKEN={os.environ['HF_TOKEN']}",
+        f"HF_TOKEN={hf_token}",
         COLAB_JOB,
         "--hf-repo",
         hf_repo,
@@ -124,17 +136,14 @@ def manage_kaggle_train(hf: dict, status_only: bool, dry_run: bool):
         return False
 
     kaggle_exe = shutil.which("kaggle")
-    cred_ok = os.path.exists(os.path.expanduser("~/.kaggle/kaggle.json")) or os.path.exists(
-        os.path.expanduser("~/.kaggle/access_token")
-    )
     if not kaggle_exe:
         print("[SETUP NEEDED] Kaggle CLI not installed (`pip install kaggle`).")
         return False
-    if not cred_ok:
-        print("[SETUP NEEDED] Kaggle credentials missing (~/.kaggle/kaggle.json).")
-        return False
 
     rc, status_out = run_cmd([kaggle_exe, "kernels", "status", kernel_id])
+    if rc != 0 and ("unauthorized" in status_out.lower() or "could not find" in status_out.lower()):
+        print(f"[SETUP NEEDED] Kaggle credentials missing or invalid: {status_out}")
+        return False
     print(f"Kaggle [{kernel_id}] (rc={rc}): {status_out}")
     low = status_out.lower()
 
@@ -161,7 +170,7 @@ def manage_kaggle_train(hf: dict, status_only: bool, dry_run: bool):
         print(f"[DRY RUN] Would run: kaggle kernels push -p {HERE}")
         return True
 
-    rc_push, push_out = run_cmd([kaggle_exe, "kernels", "push", "-p", HERE])
+    rc_push, push_out = run_cmd([kaggle_exe, "kernels", "push", "-p", HERE, "--accelerator", "NvidiaTeslaT4"])
     print(f"Kaggle push (rc={rc_push}): {push_out}")
     return rc_push == 0
 
