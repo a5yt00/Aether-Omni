@@ -484,9 +484,10 @@ def prep_tokenizer(tp):
         for repo, cfg, share, filt in MIX:
             try:
                 print(f"tokenizer sample: {cfg or repo} ({rss()})", flush=True)
-                for r, _ in zip(open_source(repo, cfg, filt), range(int(200_000 * share))):
+                # ponytail: 100k docs x 2k chars; 200k x 4k OOM-killed BPE merges on Colab's 12.7GB VM
+                for r, _ in zip(open_source(repo, cfg, filt), range(int(100_000 * share))):
                     if r["text"]:
-                        yield r["text"][:4000]
+                        yield r["text"][:2000]
             except Exception as e:
                 print(f"  [skip tok source {repo}] {e}", flush=True)
     tok = new_tokenizer()
